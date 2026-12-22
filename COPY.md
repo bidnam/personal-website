@@ -38,7 +38,7 @@ The contexts are always changing, but the approach has remained consistent: ask 
 
 What drives me is the challenge of exceeding expectations. Not because I believe in myself, but because I believe in people. I'm not chasing my best work, but *ours*. Let's do big things together.
 
-Currently, I'm a Global Partner at Ogilvy Consulting, leading brand and business transformation for enterprise clients. Before that, I was consulting hire #2 at COLLINS, helping it earn AdAge's Business Transformation Agency of the Year.
+Currently, I'm an Executive Strategy Director at 21st Century Brand (21CB), leading client engagements and the firm's work to become AI-native. I joined from Ogilvy Consulting, where I was a Global Partner and founded OC Labs, its AI product studio. Before that, I was consulting hire #2 at COLLINS, helping it earn AdAge's Business Transformation Agency of the Year.
 
 ---
 
