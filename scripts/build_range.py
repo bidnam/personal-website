@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sculpts the mountain range into three maps the homepage loads.
 
-  python3 scripts/build_range.py           write height.png, normal.png, material.png, outline.json
+  python3 scripts/build_range.py           write height.webp, normal.webp, material.webp, outline.json
   python3 scripts/build_range.py --check   exit 1 if the files on disk differ from a fresh build
 
 Positions below are in view space (x right, z toward the viewer) at the default
@@ -205,12 +205,13 @@ def build():
     q = np.clip(np.round((h - H_MIN) / (H_MAX - H_MIN) * 65535), 0, 65535).astype(np.uint16)
     blob = {}
     for name, ch in {
-        "height.png": [(q >> 8).astype(np.uint8), (q & 255).astype(np.uint8), enc(np.clip(.5 + sdf / .4, 0, 1))],
-        "normal.png": [enc(nx * .5 + .5), enc(nz * .5 + .5), enc(np.clip(.5 + curve * 9, 0, 1))],
-        "material.png": [enc(rock * .5 + .5), enc(water), enc(sand)],
+        "height.webp": [(q >> 8).astype(np.uint8), (q & 255).astype(np.uint8), enc(np.clip(.5 + sdf / .4, 0, 1))],
+        "normal.webp": [enc(nx * .5 + .5), enc(nz * .5 + .5), enc(np.clip(.5 + curve * 9, 0, 1))],
+        "material.webp": [enc(rock * .5 + .5), enc(water), enc(sand)],
     }.items():
-        b = io.BytesIO(); Image.fromarray(np.dstack(ch)).save(b, "PNG", optimize=True); blob[name] = b.getvalue()
+        b = io.BytesIO(); Image.fromarray(np.dstack(ch)).save(b, "WEBP", lossless=True, quality=100, method=6); blob[name] = b.getvalue()   # lossless WebP: the same pixels as PNG in a third fewer bytes, and a first visit waits on every one
     blob["outline.json"] = json.dumps(pts).encode()
+    if len(blob) != 4 or min(map(len, blob.values())) < 100: sys.exit("suspicious build: a map is missing or empty")
     if not (2.2 < h.max() < H_MAX and .03 < (water > .5).mean() < .4):
         sys.exit(f"suspicious build: max height {h.max():.2f}, water {(water > .5).mean():.3f}")
     return blob

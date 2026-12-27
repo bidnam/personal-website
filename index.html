@@ -86,6 +86,14 @@
   <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting.css" />
   <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting-cells.css" />
   <link rel="stylesheet" href="css/home.css">
+
+  <!-- The land needs about 1.1 MB before it can be drawn, and the script that asks for its maps is four files deep, so on a slow line the page stood empty.
+       Here, as soon as the words have their styles and letters (or after 1.2 s without them), everything the land needs is asked for at once. range-layers.js picks the maps up. -->
+  <script>{
+    const words = Promise.race([Promise.all(['500', 'italic 500'].map(f => document.fonts.load(f + ' 1em Cormorant'))), new Promise(r => setTimeout(r, 1200))]).catch(() => {});
+    window.landEarly = Object.fromEntries(['height.webp', 'normal.webp', 'material.webp'].map(n => [n, words.then(() => fetch('assets/terrain/' + n)).catch(() => null)]));
+    words.then(() => { for (const href of ['https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js', 'https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.core.js', 'js/range-layers.js']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href })); });
+  }</script>
 </head>
 <body class="home">
   <div class="container">

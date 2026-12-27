@@ -10,7 +10,9 @@ const SIZE = 5, H_MIN = -0.5, H_SPAN = 3.1;
 let DIR = new URL('../assets/terrain/', import.meta.url);
 
 async function pixels(name) {
-  const res = await fetch(new URL(name, DIR));
+  const early = !SMALL && window.landEarly?.[name];   // the homepage asks for its maps as it opens (index.html); each answer can be read once
+  if (early) delete window.landEarly[name];
+  const res = (early && await early) || await fetch(new URL(name, DIR));
   if (!res.ok) throw new Error(`${name}: ${res.status}`);
   // exact bytes matter here: no color management, no alpha
   const img = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
@@ -146,7 +148,7 @@ const INK = 'vec3(0.13, 0.17, 0.15)';
 export async function loadRange(THREE, small = false) {
   if (small) { SMALL = true; N = small.n || 256; DIR = new URL(small.maps ? `../assets/${small.maps}/` : '../assets/terrain-small/', import.meta.url); LOOK = small.look || LOOK; }
   const [hp, np, mp, outline] = await Promise.all([
-    pixels('height.png'), pixels('normal.png'), pixels('material.png'),
+    pixels('height.webp'), pixels('normal.webp'), pixels('material.webp'),
     fetch(new URL('outline.json', DIR)).then(r => r.json())
   ]);
   const h = new Float32Array(N * N), edge = new Float32Array(N * N);

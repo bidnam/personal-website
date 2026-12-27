@@ -26,6 +26,7 @@ bidnam-website/
 
 - **One land, many pages.** The homepage draws the land and loads the four inner pages behind it in frames, one after another. Choosing a mountain, a name or a menu item moves the land to where that page wants it, while the address changes with `history.pushState`. Every page also works opened on its own. Links are real addresses; `transitions.js` and `menu.js` take over only links to the site's own pages, so email and outside links are left to the browser.
 - **The land** comes from maps in `assets/terrain/`. Change its shape in `scripts/build_range.py`, then run all three scripts; never edit the maps. Summits must stay on `mainPeaks` in `js/main.js`.
+- **First visit.** The land cannot be drawn until three.js and its maps (about 1.1 MB) are in. `index.html` asks for them as soon as the words have their fonts and hands the maps to `range-layers.js` through `window.landEarly`; the pages behind the homepage wait for the land. The maps are lossless WebP, because their bytes are data. Judge loading on a cold cache at about 5 Mbps: a local server hides it.
 - **Opening.** Hovering a mountain parts it along its layers; scrolling opens the whole land.
 - **Names** stay fixed above their mountains. When two would collide, the farther one fades. They never push each other.
 - **Turning.** 5.5 degrees a second on arrival, 3 after a drag or while "Why a terrain?" is open. Time-based, so it is the same on every screen.

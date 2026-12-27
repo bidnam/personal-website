@@ -12,7 +12,7 @@ let turnOf = 0; addEventListener('popstate', async () => { const mine = ++turnOf
 // One after the other, so the homepage never has two pages waking up at once. Waking one holds the homepage up for a moment,
 // so it waits until you are on the homepage with your hand still: never during a move, and never under a moving pointer.
 let stirred = 0; for (const e of ['pointermove', 'pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(e, () => { stirred = performance.now(); }, { passive: true, capture: true });
-const wake = ([name, ...rest]) => { if (!name || window.landLost) return; if (pages[name].frame) return wake(rest); if (busy || away || window.land?.sliding || performance.now() - stirred < 900) return setTimeout(wake, 300, [name, ...rest]); load(name); setTimeout(wake, 4000, rest); };
+const wake = ([name, ...rest]) => { if (!name || window.landLost) return; if (pages[name].frame) return wake(rest); if (!window.land || busy || away || land.sliding || performance.now() - stirred < 900) return setTimeout(wake, 300, [name, ...rest]);   /* the pages behind wait for the land: loading them sooner takes the line from its maps */ load(name); setTimeout(wake, 4000, rest); };
 const begin = () => setTimeout(wake, 1400, ['work', 'explorations', 'about', 'contact']); document.readyState === 'complete' ? begin() : addEventListener('load', begin);
 const run = (ms, step) => new Promise(done => { if (calm || quick) { step(ms); return done(); } const t0 = performance.now(), f = t => { const now = Math.max(0, Math.min(ms, t - t0)); step(now); now < ms ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
 const tell = (name, m, more) => pages[name].frame.contentWindow.postMessage({ home: m, ...more }, '*'), clock = () => Date.now();
