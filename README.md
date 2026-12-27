@@ -8,18 +8,16 @@ The "rugged landscape" metaphor from strategy (navigating complex competitive te
 
 ## Features
 
-- Interactive 3D terrain with low-poly aesthetic
-- Drag to rotate, arrow keys to navigate
-- Hover effects with terracotta glow
-- Auto-rotation when idle
+- An illustrated 3D land that turns slowly, casts moving shadows and opens along its layers
+- Drag to turn, scroll to open, click a mountain to enter its page
+- The same land travels with you between pages
 - Responsive design
 
 ## Development
 
-No build step required. Just open `index.html` in a browser.
+No build step. The scripts are modules, so the site needs a local server:
 
 ```bash
-# Optional: run local server
 python3 -m http.server 8000
 ```
 
@@ -30,5 +28,5 @@ Static files - deploy to GitHub Pages, Netlify, Vercel, or any static host.
 ## Tech
 
 - Three.js for 3D rendering
-- Custom GLSL shaders for terrain coloring
+- Custom GLSL shaders for the drawn land
 - Vanilla HTML/CSS/JS

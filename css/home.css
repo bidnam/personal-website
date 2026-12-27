@@ -1,0 +1,52 @@
+/* "Why a terrain?" (why.js): the question sits under the headline; asked, it becomes the heading and the words open beside the land */
+.ask { display: block; margin-top: 14px; padding: 0; border: 0; background: none; font: italic 500 1.125rem/1.3 Cormorant, Georgia, serif; color: #1A4D2E; white-space: nowrap; cursor: pointer; pointer-events: auto; text-decoration: underline 1px rgba(26,77,46,.35); text-underline-offset: 4px; transition: text-decoration-color .2s, opacity .3s; animation: asked .8s 1.4s backwards; } @keyframes asked { from { opacity: 0; } }
+.ask:hover { text-decoration-color: #1A4D2E; } .ask:focus-visible, #why .shut:focus-visible { outline: 1.5px solid #1A4D2E; outline-offset: 4px; border-radius: 2px; }
+.header .headline, .header .name { transition: opacity .35s; } .reading .header .headline, .reading .ask { opacity: 0; transition: opacity .2s; } .reading .ask { pointer-events: none; } .reading .hint { opacity: 0 !important; }
+#why { position: fixed; z-index: 30; visibility: hidden; color: #212B26; font: 500 17px/1.52 Cormorant, Georgia, serif; } .reading #why { visibility: visible; } .leaving #why { opacity: 0; transition: opacity .24s ease-out; }
+#why h2 { font: 500 2rem/1.2 Cormorant, Georgia, serif; margin: 0 0 16px; color: #1A1A1A; transform-origin: 0 0; } #why h2:focus { outline: none; }
+#why p { margin: 0 0 .85em; text-wrap: pretty; opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; }
+#why.up p { opacity: 1; transform: none; transition: opacity .55s cubic-bezier(.2,.7,.2,1) var(--wait), transform .7s cubic-bezier(.2,.7,.2,1) var(--wait); } #why p:nth-of-type(1) { --wait: .5s; } #why p:nth-of-type(2) { --wait: .62s; } #why p:nth-of-type(3) { --wait: .74s; }
+#why a { color: #1A4D2E; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+#why .shut { padding: 8px 0; border: 0; background: none; font: italic 500 1.0625rem/1.3 Cormorant, Georgia, serif; color: #1A4D2E; cursor: pointer; opacity: 0; transition: opacity .15s; } #why.up .shut { opacity: 1; transition: opacity .4s .9s; } #why .shut:hover { text-decoration: underline 1px; text-underline-offset: 4px; }
+#why.tight .words { overflow-y: auto; box-sizing: border-box; padding-bottom: 32px; -webkit-mask: linear-gradient(#000 calc(100% - 32px), transparent); mask: linear-gradient(#000 calc(100% - 32px), transparent); }   /* a window too short for all of it */
+@media (prefers-reduced-motion: reduce) { #why p, #why .shut { transition-delay: 0s !important; } }
+@media (max-width: 599px) {
+  .header .ask { margin: 10px auto 0; } #why h2 { font-size: 1.75rem; } .reading .header .name { opacity: 0; } .reading .peak-nav-container { opacity: 0; pointer-events: none; }
+  #why .words { height: 100%; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding-bottom: 60px; -webkit-mask: linear-gradient(#000 calc(100% - 44px), transparent); mask: linear-gradient(#000 calc(100% - 44px), transparent); }
+  #why .shut { position: fixed; left: 24px; top: 16px; }
+}
+
+/* the names over the mountains, and the hint under the land */
+.peak-label,.peak-label.active{--p:rgba(248,246,241,var(--soft,0));text-shadow:0 0 1.5px var(--p),0 0 2px var(--p),0 0 3px var(--p),0 0 4px var(--p)}
+.peak-line.visible:not(.active){stroke:#212B26;opacity:calc(.6 + .3 * var(--soft,0))}
+.peak-label,.peak-label.active{font-size:1.25rem;color:#212B26;transition:color .18s,opacity .18s}
+.peak-label.active{background:none;padding:0;color:#1A4D2E;font-weight:700}
+.peak-line.active{stroke:#1A4D2E;stroke-dasharray:none;stroke-width:1.5}
+body:has(.peak-label.active) .peak-label.visible:not(.active){opacity:.5}
+.hint{opacity:1;white-space:nowrap;font:italic 500 1rem/1.3 Cormorant,Georgia,serif;letter-spacing:.01em;color:#4A4A4A;transition:opacity .22s}
+.hint.changing{opacity:0}
+@media(max-width:480px){.hint-mobile{bottom:3.15rem}}
+.site-footer>:not(.footer-nav){flex:1}
+.site-footer .footer-links{justify-content:flex-end}
+
+/* going from the homepage to a page and back (transitions.js) */
+html { background: #F8F6F1; overflow: hidden; overflow: clip; }   /* the land is drawn small and scaled up while it moves; if it sticks out past the page, a phone zooms the whole page out to fit it */
+body.home { overflow: hidden; }
+.inner { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 200; visibility: hidden; background: none; transition: none !important; }   /* reduced motion gives everything a hair of a transition, and a page still turning visible cannot take the keyboard */
+#canvas-container { transform-origin: 0 0; }
+.leaving .header, .leaving .hint, .leaving .peak-label, .leaving #lines-overlay, .leaving .site-footer, .leaving .peak-nav-container { opacity: 0 !important; transition: opacity .24s ease-out !important; pointer-events: none; }
+.leaving .peak-label.set-off { transition: none !important; }   /* the word itself has set off */
+.leaving.up #lines-overlay { transition: none !important; }
+.arriving .peak-label, .arriving #lines-overlay { opacity: 0 !important; transition: none !important; }   /* coming home, the names wait until the land stands still, then come up over their own mountains */
+.header, .site-footer, #lines-overlay { transition: opacity .5s; }
+#carried { position: fixed; left: 0; top: 0; z-index: 201; font-family: Cormorant, Georgia, serif; font-weight: 500; line-height: normal; color: #1A1A1A; transform-origin: 0 0; pointer-events: none; white-space: nowrap; } #carried i { position: absolute; left: 0; top: 0; }
+#cover { position: fixed; inset: 0; z-index: 300; background: #1A4D2E; opacity: 0; pointer-events: none; transition: opacity .5s ease; } #cover.on { opacity: 1; pointer-events: auto; transition-duration: .22s; }   /* the open menu's own green */
+.crossing { position: fixed; left: 0; top: 0; z-index: 301; font-family: Cormorant, Georgia, serif; font-weight: 500; line-height: normal; white-space: nowrap; transform-origin: 0 0; pointer-events: none; color: #F8F6F1; } .crossing.dark { color: #1A1A1A; }
+.home .menu-toggle { display: none; } @media (max-width: 480px) { .home > .menu-toggle { display: flex; position: fixed; right: 1.5rem; top: 27px; z-index: 100; } } .leaving > .menu-toggle { opacity: 0; pointer-events: none; }
+.home > .menu-toggle { transition: opacity .3s; } .overlay-link[aria-current] { font-style: italic; } .menu-overlay .overlay-nav .overlay-link { transition: opacity .3s ease-in-out, transform .4s cubic-bezier(.19, 1, .22, 1); } .menu-overlay.going .overlay-link:not(.chosen) { opacity: 0 !important; transition: opacity .15s ease-out !important; } .menu-overlay.going .chosen { opacity: 1 !important; } .menu-overlay.going { transition: opacity .3s cubic-bezier(.2, 0, 0, 1), visibility .3s; } .overlay-link { -webkit-tap-highlight-color: transparent; }
+.name { color: #66665F; } .footer-copyright, .footer-nav a { color: #66665F; opacity: 1; } .footer-links a { color: #66665F; opacity: .9; }
+#rise { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 150; pointer-events: none; visibility: hidden; } #rise line { stroke: #212B26; stroke-width: 1.1; stroke-dasharray: 2.5 3.5; opacity: .6; }
+
+/* the land cannot be drawn here (no WebGL, or its maps did not load): a still picture of it, and no hint to turn it. The links at the bottom and in the menu still lead everywhere */
+.no-land #canvas-container { background: url(../assets/home-land.webp) 50% 53% / min(94vw, 80vh) auto no-repeat; }
+.no-land .hint, .no-land .peak-nav-container { display: none; }

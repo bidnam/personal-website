@@ -16,13 +16,15 @@
   <meta property="og:image" content="https://www.bidnam.com/assets/headshot.jpg">
   <meta name="twitter:card" content="summary">
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG"></script>
+  <!-- Google Analytics. The homepage keeps the other pages ready behind it, so a page counts a visit only when it is the one in the window; moves between them change the address, which Analytics counts by itself -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-6XEWQSX2ZG');
+    if (parent === self) {
+      gtag('js', new Date());
+      gtag('config', 'G-6XEWQSX2ZG');
+      document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG' }));
+    }
   </script>
 
   <!-- Fonts -->
@@ -32,13 +34,21 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/explorations.css">
+  <link rel="stylesheet" href="css/pages.css">
+
+  <!-- Scripts. menu.js first: it is how this page asks the homepage for another -->
+  <script>const PAGE = 'explorations';</script>
+  <script src="js/menu.js"></script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js" } }</script>
+  <script type="module" src="js/explorations.js?v=2"></script>
 </head>
-<body class="page explorations-page">
+<body class="page air">
   <header class="inner-header">
     <a href="index.html" class="inner-name">Bidnam Lee</a>
 
     <a href="index.html" class="mini-terrain-link" title="Return to terrain">
-      <canvas id="mini-terrain"></canvas>
+      
     </a>
 
     <div class="menu-wrapper">
@@ -82,220 +92,42 @@
     </footer>
   </div>
 
-  <main class="explorations-content">
-    <header class="explorations-header">
-      <h1>Explorations</h1>
-      <p class="lede">From where the map runs out: AI-first experiments, tools, and ideas in progress.</p>
-    </header>
-
-    <!-- Lab Log -->
-    <section class="lab-log">
-      <div class="log-entries">
-
-        <article class="log-entry" data-media="commons">
-          <div class="log-entry-row">
-            <span class="log-index">001</span>
-            <div class="log-main">
-              <span class="log-title">The Commons: Ambient Culture Surface</span>
-              <p class="log-description">An ambient culture surface where a distributed team's life shows up as a living 3D world—teammates as geese on the grounds, team news as objects left on the green.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude Code</span>
-                <span class="tool-pill">Three.js</span>
-                <span class="tool-pill">Firebase</span>
-              </div>
-            </div>
-            <span class="log-status status-shipped">Shipped</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="basecamp">
-          <div class="log-entry-row">
-            <span class="log-index">002</span>
-            <div class="log-main">
-              <span class="log-title">Basecamp: AI Workshop Platform</span>
-              <p class="log-description">An AI co-creation workshop platform for rooms of 30–70 senior leaders. One session produced 147 ideas—63 of them AI-coached—with synthesis delivered overnight.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude Code</span>
-                <span class="tool-pill">Next.js</span>
-              </div>
-            </div>
-            <span class="log-status status-shipped">Shipped</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="switchboard">
-          <div class="log-entry-row">
-            <span class="log-index">003</span>
-            <div class="log-main">
-              <span class="log-title">Switchboard: AI Channel Co-Strategist</span>
-              <p class="log-description">An AI co-strategist that turns a B2B brief into a full channel-and-message plan—funnel, channel matrix, and creative provocations included.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude Code</span>
-                <span class="tool-pill">Next.js</span>
-              </div>
-            </div>
-            <span class="log-status status-shipped">Shipped</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="positioning-sim">
-          <div class="log-entry-row">
-            <span class="log-index">004</span>
-            <div class="log-main">
-              <span class="log-title">Positioning Wargame</span>
-              <p class="log-description">A competitive-strategy simulation: pick your positioning moves, run the quarter, and watch a simulated market punch back before you commit in the real one.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude Code</span>
-                <span class="tool-pill">Vite</span>
-              </div>
-            </div>
-            <span class="log-status status-prototype">Prototype</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="website">
-          <div class="log-entry-row">
-            <span class="log-index">005</span>
-            <div class="log-main">
-              <span class="log-title">Full Personal Website</span>
-              <p class="log-description">(This one!) Built end-to-end with AI coding agents—3D terrain, interactions, deployment. Testing how AI can take something from concept to production as a non-technical builder.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude Code</span>
-                <span class="tool-pill">Warp</span>
-                <span class="tool-pill">Github</span>
-                <span class="tool-pill">Vercel</span>
-              </div>
-            </div>
-            <span class="log-status status-shipped">Shipped</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="event-scorecard">
-          <div class="log-entry-row">
-            <span class="log-index">006</span>
-            <div class="log-main">
-              <span class="log-title">Event Scorecard Dashboard</span>
-              <p class="log-description">An ROI dashboard for in-person event marketing that scores events across four strategic archetypes with bubble charts, trend tracking, and benchmarking tools.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude</span>
-                <span class="tool-pill">Replit</span>
-              </div>
-            </div>
-            <span class="log-status status-prototype">Prototype</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="web-scout">
-          <div class="log-entry-row">
-            <span class="log-index">007</span>
-            <div class="log-main">
-              <span class="log-title">Visual Web Scout</span>
-              <p class="log-description">A visual search engine that replaces the 10-tab, 10-cookie-banner research workflow with instant mood boards of real competitive intelligence.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Google AI Studio</span>
-                <span class="tool-pill">Gemini</span>
-              </div>
-            </div>
-            <span class="log-status status-prototype">Prototype</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="prompt-enhancer">
-          <div class="log-entry-row">
-            <span class="log-index">008</span>
-            <div class="log-main">
-              <span class="log-title">Prompt Builder Tool</span>
-              <p class="log-description">"The Promptuary"—a prompt building app for my team: paste a rough prompt, answer a few clarifying questions (or hit "YOLO" to skip), get a best practices engineered prompt back.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Google AI Studio</span>
-                <span class="tool-pill">Google Cloud</span>
-                <span class="tool-pill">Claude</span>
-              </div>
-            </div>
-            <span class="log-status status-shipped">Shipped</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="work-design">
-          <div class="log-entry-row">
-            <span class="log-index">009</span>
-            <div class="log-main">
-              <span class="log-title">AI Work Design: Thesis & Tool</span>
-              <p class="log-description">Building <strong>AI Work Design</strong>: a thesis, framework, and tool for the missing layer between what AI is capable of and how work actually happens.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude</span>
-                <span class="tool-pill">Gemini</span>
-                <span class="tool-pill">Google AI Studio</span>
-              </div>
-            </div>
-            <span class="log-status status-in-progress">In Progress</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="slide-agent">
-          <div class="log-entry-row">
-            <span class="log-index">010</span>
-            <div class="log-main">
-              <span class="log-title">Consulting-Grade Slide Design Skill</span>
-              <p class="log-description">A Claude Skill that generates presentation slides with the visual polish and structural rigor of top-tier, narrative-driven consulting deliverables.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude</span>
-                <span class="tool-pill">Claude Skills</span>
-              </div>
-            </div>
-            <span class="log-status status-exploring">Exploring</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="ai-patterns">
-          <div class="log-entry-row">
-            <span class="log-index">011</span>
-            <div class="log-main">
-              <span class="log-title">Reusable AI Patterns</span>
-              <p class="log-description">A library of prompt patterns and workflows that can be mixed and adapted across different use cases. Shown: Research Excellence + Unconventional Source markdown files.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude</span>
-                <span class="tool-pill">ChatGPT</span>
-              </div>
-            </div>
-            <span class="log-status status-in-progress">In Progress</span>
-          </div>
-        </article>
-
-        <article class="log-entry" data-media="usage-pilot">
-          <div class="log-entry-row">
-            <span class="log-index">012</span>
-            <div class="log-main">
-              <span class="log-title">AI Documentation Pilot</span>
-              <p class="log-description">Designed pilot program to track and analyze team's AI usage patterns, output quality, and estimated value of AI outputs with an end-conversation documentation process.</p>
-              <div class="log-tools">
-                <span class="tool-pill">Claude</span>
-                <span class="tool-pill">Google Forms</span>
-                <span class="tool-pill">Gemini</span>
-              </div>
-            </div>
-            <span class="log-status status-shipped">Shipped</span>
-          </div>
-        </article>
-
-      </div>
+  <main>
+    <h1>Explorations</h1>
+    <p class="lede">From where the map runs out: AI-first experiments, tools, and ideas in progress.</p>
+    <a class="below" href="index.html" aria-label="Home, back down to the land"><canvas aria-hidden="true"></canvas><span aria-hidden="true">Home</span></a>
+    <svg class="stem" aria-hidden="true"><line/></svg>
+    <section class="layers" aria-label="Builds">
+      <article class="layer" data-clip="commons" data-w="1920" data-h="1080"><div class="edge"></div><div class="hole"><div class="more" id="b001" inert><p class="sub" aria-hidden="true">3D world for a distributed team</p><p class="log-description">An ambient culture surface where a distributed team's life shows up as a living 3D world—teammates as geese on the grounds, team news as objects left on the green.</p><p class="facts"><strong>Shipped</strong>Claude Code, Three.js, Firebase</p></div></div><span class="no">001</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b001">The Commons</button></h2><span class="line">3D world for a distributed team</span><span class="state">Shipped</span></article>
+      <article class="layer" data-clip="basecamp" data-w="1920" data-h="1080"><div class="edge"></div><div class="hole"><div class="more" id="b002" inert><p class="sub" aria-hidden="true">Workshop platform for senior leaders</p><p class="log-description">An AI <b>co-creation</b> workshop platform for rooms of 30–70 senior leaders. One session produced 147 ideas—63 of them <b>AI-coached</b>—with synthesis delivered overnight.</p><p class="facts"><strong>Shipped</strong>Claude Code, Next.js</p></div></div><span class="no">002</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b002">Basecamp</button></h2><span class="line">Workshop platform for senior leaders</span><span class="state">Shipped</span></article>
+      <article class="layer" data-clip="switchboard" data-w="1920" data-h="1080"><div class="edge"></div><div class="hole"><div class="more" id="b003" inert><p class="sub" aria-hidden="true"><b>Co-strategist</b> for B2B channel plans</p><p class="log-description">An AI <b>co-strategist</b> that turns a B2B brief into a full <b>channel-and-message</b> plan—funnel, channel matrix, and creative provocations included.</p><p class="facts"><strong>Shipped</strong>Claude Code, Next.js</p></div></div><span class="no">003</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b003">Switchboard</button></h2><span class="line"><b>Co-strategist</b> for B2B channel plans</span><span class="state">Shipped</span></article>
+      <article class="layer" data-clip="brandpositioningsimulation" data-w="1920" data-h="1080"><div class="edge"></div><div class="hole"><div class="more" id="b004" inert><p class="sub" aria-hidden="true">Simulator for competitive strategy</p><p class="log-description">A <b>competitive-strategy</b> simulation: pick your positioning moves, run the quarter, and watch a simulated market punch back before you commit in the real one.</p><p class="facts"><strong>Prototype</strong>Claude Code, Vite</p></div></div><span class="no">004</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b004">Positioning Wargame</button></h2><span class="line">Simulator for competitive strategy</span><span class="state">Prototype</span></article>
+      <article class="layer" data-clip="website" data-w="870" data-h="522"><div class="edge"></div><div class="hole"><div class="more" id="b005" inert><p class="sub" aria-hidden="true">This site, built with AI agents</p><p class="log-description">(This one!) Built <b>end-to-end</b> with AI coding agents—3D terrain, interactions, deployment. Testing how AI can take something from concept to production as a <b>non-technical</b> builder.</p><p class="facts"><strong>Shipped</strong>Claude Code, Warp, Github, Vercel</p></div></div><span class="no">005</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b005">Full Personal Website</button></h2><span class="line">This site, built with AI agents</span><span class="state">Shipped</span></article>
+      <article class="layer" data-clip="event-scorecard" data-w="870" data-h="522"><div class="edge"></div><div class="hole"><div class="more" id="b006" inert><p class="sub" aria-hidden="true">ROI scoring for <b>in-person</b> events</p><p class="log-description">An ROI dashboard for <b>in-person</b> event marketing that scores events across four strategic archetypes with bubble charts, trend tracking, and benchmarking tools.</p><p class="facts"><strong>Prototype</strong>Claude, Replit</p></div></div><span class="no">006</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b006">Event Scorecard Dashboard</button></h2><span class="line">ROI scoring for <b>in-person</b> events</span><span class="state">Prototype</span></article>
+      <article class="layer" data-clip="web-scout" data-w="870" data-h="490"><div class="edge"></div><div class="hole"><div class="more" id="b007" inert><p class="sub" aria-hidden="true">Visual search for competitor research</p><p class="log-description">A visual search engine that replaces the <b>10-tab</b>, <b>10-cookie-banner</b> research workflow with instant mood boards of real competitive intelligence.</p><p class="facts"><strong>Prototype</strong>Google AI Studio, Gemini</p></div></div><span class="no">007</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b007">Visual Web Scout</button></h2><span class="line">Visual search for competitor research</span><span class="state">Prototype</span></article>
+      <article class="layer" data-clip="prompt-enhancer" data-w="870" data-h="522"><div class="edge"></div><div class="hole"><div class="more" id="b008" inert><p class="sub" aria-hidden="true">App for sharpening rough prompts</p><p class="log-description">"The Promptuary"—a prompt building app for my team: paste a rough prompt, answer a few clarifying questions (or hit "YOLO" to skip), get a best practices engineered prompt back.</p><p class="facts"><strong>Shipped</strong>Google AI Studio, Google Cloud, Claude</p></div></div><span class="no">008</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b008">Prompt Builder Tool</button></h2><span class="line">App for sharpening rough prompts</span><span class="state">Shipped</span></article>
+      <article class="layer" data-clip="AI-work-design" data-w="870" data-h="524"><div class="edge"></div><div class="hole"><div class="more" id="b009" inert><p class="sub" aria-hidden="true">Thesis and tool for AI at work</p><p class="log-description">Building <strong>AI Work Design</strong>: a thesis, framework, and tool for the missing layer between what AI is capable of and how work actually happens.</p><p class="facts"><strong>In Progress</strong>Claude, Gemini, Google AI Studio</p></div></div><span class="no">009</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b009">AI Work Design</button></h2><span class="line">Thesis and tool for AI at work</span><span class="state">In Progress</span></article>
+      <article class="layer" data-clip="consulting-grade" data-w="560" data-h="522"><div class="edge"></div><div class="hole"><div class="more" id="b010" inert><p class="sub" aria-hidden="true">Claude Skill for narrative decks</p><p class="log-description">A Claude Skill that generates presentation slides with the visual polish and structural rigor of <b>top-tier</b>, <b>narrative-driven</b> consulting deliverables.</p><p class="facts"><strong>Exploring</strong>Claude, Claude Skills</p></div></div><span class="no">010</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b010">Consulting-Grade Slide Design Skill</button></h2><span class="line">Claude Skill for narrative decks</span><span class="state">Exploring</span></article>
+      <article class="layer" data-clip="reusable-ai-patterns" data-w="508" data-h="520"><div class="edge"></div><div class="hole"><div class="more" id="b011" inert><p class="sub" aria-hidden="true">Library of prompts and workflows</p><p class="log-description">A library of prompt patterns and workflows that can be mixed and adapted across different use cases. Shown: Research Excellence + Unconventional Source markdown files.</p><p class="facts"><strong>In Progress</strong>Claude, ChatGPT</p></div></div><span class="no">011</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b011">Reusable AI Patterns</button></h2><span class="line">Library of prompts and workflows</span><span class="state">In Progress</span></article>
+      <article class="layer" data-clip="AI-documentation-pilot" data-w="698" data-h="394"><div class="edge"></div><div class="hole"><div class="more" id="b012" inert><p class="sub" aria-hidden="true">Program for tracking AI use</p><p class="log-description">Designed pilot program to track and analyze team's AI usage patterns, output quality, and estimated value of AI outputs with an <b>end-conversation</b> documentation process.</p><p class="facts"><strong>Shipped</strong>Claude, Google Forms, Gemini</p></div></div><span class="no">012</span><h2><button type="button" class="name" aria-expanded="false" aria-controls="b012">AI Documentation Pilot</button></h2><span class="line">Program for tracking AI use</span><span class="state">Shipped</span></article>
+      <div class="floor"></div>
     </section>
-
-    <!-- Hover Preview -->
-    <div class="hover-preview" aria-hidden="true">
-      <img class="hover-preview-media hover-preview-img" src="" alt="" />
-      <video class="hover-preview-media hover-preview-video" src="" muted autoplay loop playsinline></video>
+    <div class="builds">
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/commons.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of The Commons">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/basecamp.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Basecamp">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/switchboard.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Switchboard">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/brandpositioningsimulation.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Positioning Wargame">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/website.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Full Personal Website">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/event-scorecard.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Event Scorecard Dashboard">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/web-scout.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Visual Web Scout">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/prompt-enhancer.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Prompt Builder Tool">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/AI-work-design.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of AI Work Design">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/consulting-grade.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Consulting-Grade Slide Design Skill">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/reusable-ai-patterns.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of Reusable AI Patterns">Larger</button></div>
+      <div class="build"><div class="face" style="background-image:url(assets/explorations/AI-documentation-pilot.webp)"></div><svg aria-hidden="true"><path class="lip"/><path class="rim"/></svg><button type="button" class="play">Play</button><button type="button" class="bigger" aria-label="Larger view of AI Documentation Pilot">Larger</button></div>
     </div>
-
-    <!-- Mobile Modal -->
-    <div class="exploration-modal" aria-hidden="true">
-      <div class="modal-backdrop"></div>
-      <div class="modal-content">
-        <button class="modal-close" aria-label="Close">&times;</button>
-        <video class="modal-media" src="" muted autoplay loop playsinline></video>
-      </div>
-    </div>
-
+    <div class="dim" aria-hidden="true"></div>
+    <div class="view" role="dialog" aria-modal="true" aria-label="Larger view" inert><input type="range" min="0" max="1000" value="0" aria-label="Place in the clip"><p><span class="what"></span><button type="button" class="hold">Pause</button><button type="button" class="less">Close</button></p></div>
   </main>
 
   <footer class="site-footer">
@@ -313,10 +145,5 @@
       </a>
     </div>
   </footer>
-
-  <!-- Three.js -->
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js" } }</script>
-  <script type="module" src="js/mini-terrain.js"></script>
-  <script src="js/explorations.js"></script>
 </body>
 </html>

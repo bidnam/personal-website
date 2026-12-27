@@ -21,7 +21,7 @@
   {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    "dateModified": "2026-07-09",
+    "dateModified": "2026-12-27",
     "mainEntity": {
       "@type": "Person",
       "@id": "https://www.bidnam.com/#person",
@@ -42,13 +42,15 @@
   }
   </script>
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG"></script>
+  <!-- Google Analytics. The homepage keeps the other pages ready behind it, so a page counts a visit only when it is the one in the window; moves between them change the address, which Analytics counts by itself -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-6XEWQSX2ZG');
+    if (parent === self) {
+      gtag('js', new Date());
+      gtag('config', 'G-6XEWQSX2ZG');
+      document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG' }));
+    }
   </script>
 
   <!-- Fonts -->
@@ -58,13 +60,21 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/pages.css">
+
+  <!-- Scripts. menu.js first: it is how this page asks the homepage for another -->
+  <script>const PAGE = 'about';</script>
+  <script src="js/menu.js"></script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js" } }</script>
+  <script type="module" src="js/about.js?v=2"></script>
 </head>
 <body class="page about-page">
   <header class="inner-header">
     <a href="index.html" class="inner-name">Bidnam Lee</a>
 
     <a href="index.html" class="mini-terrain-link" title="Return to terrain">
-      <canvas id="mini-terrain"></canvas>
+      <img class="emblem" src="assets/emblem-still.webp" alt="" width="112" height="80">
     </a>
 
     <div class="menu-wrapper">
@@ -125,7 +135,7 @@
 
           <p>My multi-disciplinary background helps me connect patterns and find solutions that span traditional domains and functions. As a copywriter, I helped develop <a href="https://www.campaignlive.co.uk/article/campaign-year-2017-nike-breaking2/1451555" target="_blank" rel="noopener">award-winning campaigns</a> for Nike while honing an ability to connect story to strategy. An MBA sharpened my business acumen and analytical rigor. Consulting across B2B tech, consumer goods, healthcare, retail, and financial services has taught me how to think flexibly and build iteratively.</p>
 
-          <p>Alongside that journey, I also coached high school lacrosse, turning an under-funded team that had never had a winning season into <span class="hover-trigger" data-image="assets/state-champions.jpg">state champions</span>. It's where I learned strategy without shared belief is just a playbook. Belief without strategy is just hope. Even with teenage boys.</p>
+          <p>Alongside that journey, I also coached high school lacrosse, turning an under-funded team that had never had a winning season into <button type="button" class="flash" aria-expanded="false" aria-controls="memory">state champions</button>. It's where I learned strategy without shared belief is just a playbook. Belief without strategy is just hope. Even with teenage boys.</p>
 
           <p>The contexts are always changing, but the approach has remained consistent: ask the right questions, gather the right people, and build what matters together.</p>
 
@@ -135,19 +145,7 @@
         </div>
       </div>
     </div>
-
-    <!-- Hover Preview -->
-    <div class="text-hover-preview" aria-hidden="true">
-      <img src="" alt="" />
-    </div>
-
-    <!-- Mobile Modal -->
-    <div class="exploration-modal text-modal" aria-hidden="true">
-      <div class="modal-backdrop"></div>
-      <div class="modal-content">
-        <img class="modal-media" src="" alt="" />
-      </div>
-    </div>
+    <figure class="memory" id="memory"><img src="assets/state-champions.webp" width="2000" height="1333" alt="The high school lacrosse team I coached, on the field as state champions"></figure>
   </main>
 
   <footer class="site-footer">
@@ -165,106 +163,5 @@
       </a>
     </div>
   </footer>
-
-  <!-- Three.js -->
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js" } }</script>
-  <script type="module" src="js/mini-terrain.js"></script>
-
-  <!-- Text hover preview -->
-  <script>
-  (function() {
-    const triggers = document.querySelectorAll('.hover-trigger');
-    const preview = document.querySelector('.text-hover-preview');
-    const previewImg = preview?.querySelector('img');
-
-    if (!preview || triggers.length === 0) return;
-
-    let mouseX = 0;
-    let mouseY = 0;
-
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-
-      if (preview.classList.contains('visible')) {
-        const imgWidth = 360;
-        const imgHeight = 240;
-
-        let x = mouseX + 15;
-        let y = mouseY - imgHeight - 10;
-
-        if (x + imgWidth > window.innerWidth - 20) {
-          x = mouseX - imgWidth - 15;
-        }
-        if (y < 20) {
-          y = mouseY + 20;
-        }
-
-        preview.style.left = x + 'px';
-        preview.style.top = y + 'px';
-      }
-    });
-
-    triggers.forEach(trigger => {
-      trigger.addEventListener('mouseenter', (e) => {
-        const imageSrc = trigger.dataset.image;
-        if (!imageSrc) return;
-
-        previewImg.src = imageSrc;
-
-        // Position immediately
-        const imgWidth = 360;
-        const imgHeight = 240;
-        let x = e.clientX + 15;
-        let y = e.clientY - imgHeight - 10;
-        if (x + imgWidth > window.innerWidth - 20) {
-          x = e.clientX - imgWidth - 15;
-        }
-        if (y < 20) {
-          y = e.clientY + 20;
-        }
-        preview.style.left = x + 'px';
-        preview.style.top = y + 'px';
-
-        preview.classList.add('visible');
-      });
-
-      trigger.addEventListener('mouseleave', () => {
-        preview.classList.remove('visible');
-      });
-    });
-
-    // On touch devices, use modal instead of hover
-    if ('ontouchstart' in window) {
-      preview.style.display = 'none';
-
-      const modal = document.querySelector('.text-modal');
-      const modalImg = modal?.querySelector('img');
-      const modalBackdrop = modal?.querySelector('.modal-backdrop');
-
-      triggers.forEach(trigger => {
-        trigger.addEventListener('click', (e) => {
-          e.preventDefault();
-          const imageSrc = trigger.dataset.image;
-          if (imageSrc && modalImg && modal) {
-            modalImg.src = imageSrc;
-            modal.classList.add('visible');
-          }
-        });
-      });
-
-      modalBackdrop?.addEventListener('click', () => {
-        modal?.classList.remove('visible');
-      });
-
-      // Close on escape key
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          modal?.classList.remove('visible');
-        }
-      });
-    }
-  })();
-  </script>
 </body>
 </html>

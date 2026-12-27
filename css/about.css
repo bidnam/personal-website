@@ -1,0 +1,16 @@
+/* About: plain prose. The only thing on the page that breaks the rules is the photo. */
+:root { --settle: cubic-bezier(.19, 1, .22, 1); }
+.mini-terrain-link { position: relative; } .emblem { position: absolute; left: -6px; top: -8px; max-width: none; } .turning { opacity: 0; transition: opacity .4s; } .live .turning { opacity: 1; } .live .emblem { visibility: hidden; }
+.editorial-photo img { filter: grayscale(1); border-radius: 0; } .about-text p { text-wrap: pretty; } .about-text a { text-underline-offset: 3px; }
+.flash { all: unset; cursor: pointer; display: inline; color: inherit; border-bottom: 1px dotted var(--text-muted); -webkit-tap-highlight-color: transparent; } .flash:hover, .flash.on { color: #1A4D2E; border-color: #1A4D2E; } .flash:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* no easing in or out: it is there, and then it is not */
+.memory { position: fixed; z-index: 150; margin: 0; visibility: hidden; pointer-events: none; } .memory.on { visibility: visible; } .memory img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* arriving from the homepage, as on Work: its land shrinks into the emblem, the word About travels to the heading, and the page comes in underneath */
+body.page.framed:not(.landed), .framed:not(.landed) .inner-header, .framed:not(.landed) .site-footer { background: none; }
+.framed :is(.editorial-photo, .page-header h1, .lede, .about-text p, .inner-header > :not(.mini-terrain-link), .site-footer) { animation: none !important; opacity: 1; transform: none; }
+.framed .emblem, .framed .turning { visibility: hidden; transition: none; } .framed.landed .mini-terrain-link:not(.live) .emblem, .framed.landed .turning { visibility: visible; } .framed:not(.landed) h1 { visibility: hidden; }
+.framed :is(.lede, .inner-header > :not(.mini-terrain-link), .site-footer) { transition: opacity .3s; } .framed.coming .lede { transition-delay: .3s; }
+.framed.coming :is(.editorial-photo, .about-text p) { transition: opacity .42s ease-out calc(var(--n) * 60ms), transform .8s var(--settle) calc(var(--n) * 60ms); }
+.waiting :is(.lede, .inner-header > :not(.mini-terrain-link), .site-footer) { opacity: 0 !important; } .waiting :is(.editorial-photo, .about-text p) { opacity: 0 !important; transform: translateY(26px); } .leaving :is(.editorial-photo, .about-text p) { transform: translateY(16px) !important; transition: opacity .34s ease-in, transform .42s ease-in; } .framed.leaving .lede { transition: opacity .26s ease-in; }
+@media (prefers-reduced-motion: reduce) { .framed * { transition: none !important; } }

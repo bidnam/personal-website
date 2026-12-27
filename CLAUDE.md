@@ -7,48 +7,34 @@ Personal portfolio website featuring an interactive 3D terrain navigation. Built
 ## Tech Stack
 
 - **HTML/CSS/JS** - Static site, no build tools
-- **Three.js r178** (ES module via importmap, jsdelivr CDN) - 3D terrain rendering. `THREE.ColorManagement.enabled = false` preserves legacy color behavior for the custom shaders.
-- **Custom GLSL Shaders** - Elevation coloring, grain, raymarched sun shadows, weather fog, hover effects
+- **Three.js r178** (ES module via importmap, jsdelivr CDN). `THREE.ColorManagement.enabled = false` keeps the shader colors as written.
+- **Custom GLSL** in `js/range-layers.js` - the land as a drawn world: flat color, hard shadows, ink lines
 
 ## File Structure
 
 ```
 bidnam-website/
-├── index.html        # Main page
-├── css/
-│   └── style.css     # All styles
-├── js/
-│   └── main.js       # Three.js terrain code
-├── assets/           # Images, fonts (if needed)
-├── CLAUDE.md         # This file
-└── README.md
+├── index.html, work.html, about.html, explorations.html, contact.html
+├── css/      style.css (base), pages.css (shared by the four inner pages), home.css, and one file per page
+├── js/       main.js (homepage), range-layers.js (the land), transitions.js (travel between pages), why.js, menu.js,
+│             one file per page, and shared parts (motion, rise, land, emblem, forms, mountains, theirs)
+├── assets/   terrain/ (the land's maps), terrain-small/, terrain-theirs/ (Contact's far land), pictures, explorations/ (clips and faces)
+└── scripts/  build_range.py, make_small_maps.py, build_theirs.py: write the three sets of maps; each has --check
 ```
 
-## Key Features
+## How It Works
 
-- **4 interactive peaks**: About, Work, Explorations, Contact
-- **Drag to rotate** terrain (with release inertia); **arrow keys** cycle peaks; idle **observer drift** (swelling rotation + camera dolly breath), not a constant turntable
-- **Hover/click peaks** to navigate (fully wired); hover fires a ripple + a light-catch sweep in sun color
-- **The sun follows visitor local time** (clamped to a dawn–dusk band; capped below ~47° so relief never flattens). Low sun goes warm gold with alpenglow on high ground. Dev override: `?sun=14.5` (hours). Sun is world-fixed: dragging rotates terrain (and its shadows) under it.
-- **Raymarched soft self-shadows** against the analytic heightfield (12 steps desktop / 6 touch, dithered start). The GLSL `terrainH()` mirrors JS `dynamicHeight()` — change both together.
-- **Living terrain**: main peaks breathe, 4 ambient "competitor peaks" rise and fall on independent phases
-- **Weather fog**: fBM-shaped valley mist with wind drift and minutes-scale weather states; inherits sun warmth; tuned via `uFog`/`uFogHeight`/`uFogDensity` uniforms
-- **Mesh**: 96-segment plane (48 on touch devices), jitter scaled to density; slope-based rock tint on steep faces; flat shading via screen-space-derivative face normals (no vertex normals used)
-- **Landform is a RANGE SYSTEM, not placed cones**: uplift masses around each anchor scale ridged/folded noise (creases = colliding slopes/arêtes); summits are elongated crest segments on per-peak azimuths; connecting ridgelines join the masses. JS `dynamicHeight()` and GLSL `terrainH()` implement it in lockstep — change both together. Dev overrides: `?sun=14.5` (hours), `?rot=0.85` (radians).
-- **Reduced motion respected**: time freezes at a good pose, no auto-rotate/dolly; interaction still works
-
-## Edit Mode (dev-only tweaks panel)
-
-The homepage includes a fog-tuning panel hidden behind a postMessage protocol:
-
-- Page posts `{ type: '__edit_mode_available' }` to its parent on load.
-- Parent sends `{ type: '__activate_edit_mode' }` → panel becomes visible.
-- Parent sends `{ type: '__deactivate_edit_mode' }` → panel hides.
-- On slider change, page posts `{ type: '__edit_mode_set_keys', edits: {...} }` so the parent can persist values.
-
-Defaults live in `index.html` inside a block delimited by `/*EDITMODE-BEGIN*/` and `/*EDITMODE-END*/` — any editor/agent can locate and rewrite just that block.
-
-Because the panel is gated on a parent postMessage, public visitors never see it. Only meaningful when the page is embedded in an editor iframe.
+- **One land, many pages.** The homepage draws the land and loads the four inner pages behind it in frames, one after another. Choosing a mountain, a name or a menu item moves the land to where that page wants it, while the address changes with `history.pushState`. Every page also works opened on its own. Links are real addresses; `transitions.js` and `menu.js` take over only links to the site's own pages, so email and outside links are left to the browser.
+- **The land** comes from maps in `assets/terrain/`. Change its shape in `scripts/build_range.py`, then run all three scripts; never edit the maps. Summits must stay on `mainPeaks` in `js/main.js`.
+- **Opening.** Hovering a mountain parts it along its layers; scrolling opens the whole land.
+- **Names** stay fixed above their mountains. When two would collide, the farther one fades. They never push each other.
+- **Turning.** 5.5 degrees a second on arrival, 3 after a drag or while "Why a terrain?" is open. Time-based, so it is the same on every screen.
+- **The sun follows the visitor's local time** and stays put while the land turns under it. Dev overrides on the homepage: `?sun=14.5` (hours), `?rot=0.85` (radians), `?open=1`.
+- **Shadows** are the costly part of a frame. While the land turns by itself, a new shadow is worked out every fourth frame and the picture glides between them; while pieces move fast enough to see, every frame gets its own. A threshold that waits for a set amount of movement makes them step.
+- **Reduced motion**: time stands still and nothing turns by itself; everything still works.
+- **No 3D** (no WebGL, or the maps fail): the homepage shows `assets/home-land.webp` and links behave as ordinary links.
+- **Analytics** loads only when a page is the one in the window (`parent === self`), never in the frames behind the homepage, or each visit would count five pages. Analytics counts address changes by itself. Block googletagmanager in any test.
+- **Caching.** GitHub Pages caches files for ten minutes. When a script that already exists changes in a way older pages cannot use, raise its `?v=` in the page.
 
 ## Content Resources
 
@@ -81,13 +67,6 @@ Calibrated with Bidnam 2026-07-10 — **treat as current, not permanent; recalib
 --text-muted: #7A7A7A;
 ```
 
-## Terrain Color Palette
-
-- **Peaks (high)**: Deep dark green `#1A4D2E`
-- **Mid-high**: Forest green `#3D7A3D`
-- **Mid**: Medium green `#5A9E5A`
-- **Valleys (low)**: Pale sage `#8FBC8F`
-
 ## Development
 
 A local HTTP server is REQUIRED (ES modules don't load over `file://`):
@@ -96,7 +75,7 @@ python3 -m http.server 8000
 # or
 npx serve
 ```
-No build step. Non-JS pages still open directly, but anything using the terrain (homepage, inner-page mini terrain) needs the server.
+No build step. Every page uses modules, so all of them need the server.
 
 ## Deployment
 

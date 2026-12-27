@@ -64,13 +64,15 @@
   }
   </script>
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG"></script>
+  <!-- Google Analytics. The homepage keeps the other pages ready behind it, so a page counts a visit only when it is the one in the window; moves between them change the address, which Analytics counts by itself -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-6XEWQSX2ZG');
+    if (parent === self) {
+      gtag('js', new Date());
+      gtag('config', 'G-6XEWQSX2ZG');
+      document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG' }));
+    }
   </script>
 
   <!-- Fonts -->
@@ -83,12 +85,14 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting.css" />
   <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting-cells.css" />
+  <link rel="stylesheet" href="css/home.css">
 </head>
 <body class="home">
   <div class="container">
     <header class="header">
       <p class="name" data-splitting="words">Bidnam Lee</p>
       <h1 class="headline" data-splitting="words">Building strategies, stories & systems<br class="mobile-break"> <em class="headline-accent">for what's ahead</em></h1>
+      <button type="button" class="ask" aria-expanded="false" aria-controls="why">Why a terrain?</button>
     </header>
 
     <noscript>
@@ -119,23 +123,19 @@
       <button class="peak-nav peak-nav-next" aria-label="Next peak">›</button>
     </div>
 
-    <aside class="info-panel">
-      <button class="info-panel-tab">Why a terrain?</button>
-      <div class="info-panel-content">
-        <button class="info-panel-close">&times;</button>
-        <p>One of my favorite ways to think about strategy is "rugged landscapes" (<a href="https://www.jstor.org/stable/2634336" target="_blank" rel="noopener">Levinthal, 1997</a>).</p>
-        <p>The idea is that companies operate on terrains of peaks and valleys. Each location on the map represents a unique configuration of choices and capabilities. Height is performance — some configurations perform better than others. It's "rugged" because choices interact in complex ways, creating many local peaks and valleys rather than one obvious summit. And the terrain keeps shifting as competitors, technology and disruptions redraw where value lives.</p>
-        <p>Your starting position is dictated by your current customers, constraints, and advantages. From there, multiple peaks are visible, but finding the <strong>right</strong> one to pursue (<em>how high, how far, with what tradeoffs, with what defensibility</em>) is the hard part. That hard part is what strategy is all about.</p>
-      </div>
-    </aside>
+    <section id="why" aria-labelledby="why-head"><div class="words"><h2 id="why-head" tabindex="-1">Why a terrain?</h2>
+      <p>One of my favorite ways to think about strategy is "rugged landscapes" (<a href="https://www.jstor.org/stable/2634336" target="_blank" rel="noopener">Levinthal, 1997</a>).</p>
+      <p>The idea is that companies operate on terrains of peaks and valleys. Each location on the map represents a unique configuration of choices and capabilities. Height is performance — some configurations perform better than others. It's "rugged" because choices interact in complex ways, creating many local peaks and valleys rather than one obvious summit. And the terrain keeps shifting as competitors, technology and disruptions redraw where value lives.</p>
+      <p>Your starting position is dictated by your current customers, constraints, and advantages. From there, multiple peaks are visible, but finding the <strong>right</strong> one to pursue (<em>how high, how far, with what tradeoffs, with what defensibility</em>) is the hard part. That hard part is what strategy is all about.</p></div>
+      <button type="button" class="shut">Close</button></section>
 
     <footer class="site-footer">
       <span class="footer-copyright">© 2026 Bidnam Lee</span>
       <nav class="footer-nav" aria-label="Site">
-        <a href="about.html">About</a>
-        <a href="work.html">Work</a>
-        <a href="explorations.html">Explorations</a>
-        <a href="contact.html">Contact</a>
+        <a href="about.html" data-to="about">About</a>
+        <a href="work.html" data-to="work">Work</a>
+        <a href="explorations.html" data-to="explorations">Explorations</a>
+        <a href="contact.html" data-to="contact">Contact</a>
       </nav>
       <div class="footer-links">
         <a href="https://www.linkedin.com/in/bidnam/" target="_blank" rel="noopener" aria-label="LinkedIn">
@@ -161,80 +161,15 @@
     Splitting();
   </script>
 
-  <!-- Editable defaults — persist with host -->
-  <script>
-    window.TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-      "fog_strength": 0.55,
-      "fog_height": 0.45,
-      "fog_density": 0.8
-    }/*EDITMODE-END*/;
-  </script>
-
-  <!-- Tweaks panel -->
-  <div class="tweaks-panel" id="tweaks-panel">
-    <div class="tweaks-head">
-      <span class="tweaks-title">Tweaks</span>
-      <span class="tweaks-sub">Valley fog</span>
-    </div>
-    <label class="tweak-row">
-      <span class="tweak-name">Strength</span>
-      <input type="range" min="0" max="1.5" step="0.05" data-key="fog_strength">
-      <span class="tweak-val" data-val="fog_strength"></span>
-    </label>
-    <label class="tweak-row">
-      <span class="tweak-name">Height reach</span>
-      <input type="range" min="0.2" max="1.5" step="0.05" data-key="fog_height">
-      <span class="tweak-val" data-val="fog_height"></span>
-    </label>
-    <label class="tweak-row">
-      <span class="tweak-name">Density</span>
-      <input type="range" min="0.3" max="2.5" step="0.05" data-key="fog_density">
-      <span class="tweak-val" data-val="fog_density"></span>
-    </label>
-  </div>
-
-  <style>
-    .tweaks-panel {
-      position: fixed; right: 24px; bottom: 24px; z-index: 100;
-      width: 280px; padding: 16px 18px 14px;
-      background: rgba(248,246,241,0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(26,26,26,0.12);
-      border-radius: 2px;
-      box-shadow: 0 8px 40px rgba(26,26,26,0.08);
-      font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-      font-size: 11px; color: #1A1A1A;
-      display: none;
-    }
-    .tweaks-panel.visible { display: block; }
-    .tweaks-head { margin-bottom: 12px; }
-    .tweaks-title {
-      font-family: 'Cormorant', serif; font-style: italic;
-      font-size: 16px; margin-right: 8px;
-    }
-    .tweaks-sub {
-      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
-      color: #7A7A7A;
-    }
-    .tweak-row {
-      display: grid; grid-template-columns: 90px 1fr 40px;
-      align-items: center; gap: 8px;
-      padding: 6px 0; border-top: 1px dashed rgba(26,26,26,0.12);
-    }
-    .tweak-name {
-      font-size: 10px; letter-spacing: 0.08em;
-      text-transform: uppercase; color: #4A4A4A;
-    }
-    .tweak-row input[type="range"] {
-      width: 100%; accent-color: #4A5D4A; cursor: pointer;
-    }
-    .tweak-val {
-      font-size: 10px; color: #1A1A1A; text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-  </style>
-
   <!-- Main Script -->
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=2"></script>
+  <script type="module" src="js/transitions.js"></script>
+  <script type="module" src="js/why.js"></script>
+  <!-- From the homepage into Work, About, Explorations and Contact. Work and About: the land travels up into the header. Explorations: you go up, and the land falls away below. Contact: you go in close, and the Contact mountain comes round to face out.
+       Either way it is the homepage's own land that moves, and it comes back the same way. -->
+  <button class="menu-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <div class="menu-overlay"><nav class="overlay-nav" aria-label="Menu"><a href="index.html" class="overlay-link" data-to="home" aria-current="page">Home</a><a href="work.html" class="overlay-link" data-to="work">Work</a><a href="about.html" class="overlay-link" data-to="about">About</a><a href="explorations.html" class="overlay-link" data-to="explorations">Explorations</a><a href="contact.html" class="overlay-link" data-to="contact">Contact</a></nav></div>
+  <div id="cover" aria-hidden="true"></div>
+  <svg id="rise" aria-hidden="true"><line/></svg>
 </body>
 </html>

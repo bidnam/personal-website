@@ -1,0 +1,24 @@
+// "Why a terrain?" The question becomes the heading, the words open on bare paper, and the land makes room for them. Nothing else in the land changes: it can still be turned, and its mountains still open their pages.
+const why = document.getElementById('why'), words = why.querySelector('.words'), head = why.querySelector('h2'), shut = why.querySelector('.shut'), ask = document.querySelector('.ask'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, mix = (a, b, k) => a + (b - a) * k, MS = 900; let k = 0, goal = 0, from = 0, t0 = 0, room = null;
+// where the words go, and what that leaves the land: the middle of it (y null: as high as it stood) and how wide it may be
+const lay = () => { const W = innerWidth, H = innerHeight, phone = W < 600, w = phone ? W - 48 : Math.min(430, W * .4), l = phone ? 24 : W * .05, t = phone ? H * .435 : document.querySelector('.header').getBoundingClientRect().top + 40;
+  why.style.cssText = `left:${l}px;top:${t}px;width:${w}px;` + (phone ? `height:${H - t}px` : H < 760 ? `font-size:${H < 690 ? 15 : 16}px;line-height:1.45` : ''); words.style.maxHeight = ''; why.classList.remove('tight');
+  const left = document.querySelector('.site-footer').getBoundingClientRect().top - t - 50; if (!phone && words.scrollHeight > left) { why.classList.add('tight'); words.style.maxHeight = Math.max(80, left) + 'px'; }
+  room = phone ? { x: W / 2, y: H * .305, land: W * .76 } : { x: (l + w + 24 + W) / 2, y: null, land: W - l - w - 24 }; };
+const turn = to => { goal = to; from = k; t0 = performance.now(); if (window.land) { land.quiet = !!to; land.sliding = true; } ask.inert = !!to; ask.setAttribute('aria-expanded', !!to); head.getAnimations().forEach(a => a.cancel()); };
+// the question and the heading are the same words, so one travels to the place of the other
+const between = () => { const a = ask.getBoundingClientRect(), b = head.getBoundingClientRect(); return { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${parseFloat(getComputedStyle(ask).fontSize) / parseFloat(getComputedStyle(head).fontSize)})`, color: '#1A4D2E' }; };
+const open = () => { if (goal || document.body.classList.contains('leaving')) return; turn(1); if (window.land) { land.opening.held = false; land.opening.goal = 0; } document.body.classList.add('reading'); lay(); words.scrollTop = 0; requestAnimationFrame(() => goal && why.classList.add('up'));
+  if (!calm) head.animate([{ ...between(), fontStyle: 'italic' }, { transform: 'none', color: '#1A1A1A', fontStyle: 'normal' }], { duration: 760, easing: 'cubic-bezier(.65,0,.2,1)' }); head.focus({ preventScroll: true }); };
+const close = () => { if (!goal) return; const mine = why.contains(document.activeElement); turn(0); why.classList.remove('up');
+  if (!calm) head.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .6 }, { ...between(), opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+  setTimeout(() => { if (goal) return; document.body.classList.remove('reading'); head.getAnimations().forEach(a => a.cancel()); if (mine && !document.body.classList.contains('leaving')) ask.focus({ preventScroll: true }); }, calm ? 0 : 380); };
+ask.addEventListener('click', e => { e.stopPropagation(); open(); }); shut.addEventListener('click', close); addEventListener('keydown', e => { if (e.key === 'Escape') close(); }); addEventListener('resize', () => { if (goal) lay(); });
+// the words can be selected and scrolled without turning the land or opening a mountain
+for (const n of ['mousedown', 'touchstart', 'touchmove', 'click', 'wheel']) why.addEventListener(n, e => e.stopPropagation(), { passive: true });
+// called by the homepage before each frame is drawn: the picture of the land slides aside and is drawn to fit, seen from the same place as before
+const reading = camera => { if (goal && document.body.classList.contains('leaving')) close(); if (goal && innerWidth < 600) land.rest(); k = calm ? goal : mix(from, goal, ease(Math.min(1, (performance.now() - t0) / MS))); land.sliding = k !== goal; if (!k) return;
+  const a = land.pin, W = innerWidth, H = innerHeight, s = mix(1, Math.min(1.02, room.land / (a.unit * 5.95)), k), x = mix(a.x, room.x, k) / W * 2 - 1, y = 1 - mix(a.y, room.y ?? a.y, k) / H * 2, ox = a.x / W * 2 - 1, oy = 1 - a.y / H * 2, e = camera.projectionMatrix.elements;
+  for (let i = 0; i < 16; i += 4) { e[i] = e[i] * s + e[i + 3] * (x - ox * s); e[i + 1] = e[i + 1] * s + e[i + 3] * (y - oy * s); } camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); };
+(function ready() { if (window.landLost) return; window.land?.state ? land.reading = reading : requestAnimationFrame(ready); })();   // the land takes a moment to load; the words can already be read

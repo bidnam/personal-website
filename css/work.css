@@ -1,0 +1,83 @@
+:root { --move: cubic-bezier(.58, 0, .14, 1); --settle: cubic-bezier(.16, .84, .3, 1); }   /* --move: the site's one curve, slow, fast, slow (motion.js). --settle: for things already on their way in */
+/* The homepage's palette and its one move, things parting to make room, on the Work list as it is today */
+.accordion-item { position: relative; border-left: 0; border-radius: 0; padding: 0 calc(1.5rem + 3px); transition: margin .7s var(--move), background-color .35s, border-color .3s; }
+.work-accordion .accordion-item.open { background: #F0EBDD; border-left: 0; border-color: transparent; margin-top: 22px; margin-bottom: 24px; box-shadow: 0 5px 0 #D3C49C, 0 6px 0 #8F8A70, 0 7.2px 0 #212B26; border-top: 1.5px solid #212B26; }
+.accordion-item.open .accordion-header { padding-left: 0; }
+.accordion-header, .accordion-inner { position: relative; z-index: 2; }
+.accordion-inner > * { max-width: min(350px, calc(100% - var(--art, 430px) + 18px)); }
+.accordion-inner::before { content: ''; float: left; width: 0; height: 262px; }   /* every open project gets the same room for its piece */
+.accordion-content { transition: grid-template-rows .7s var(--move), padding-bottom .7s var(--move); }
+.accordion-item.open .accordion-content { padding-bottom: 1.25rem; }
+.accordion-categories .category-pill { background: rgba(26, 77, 46, .11); color: #1A4D2E; }
+.accordion-description { font-size: 1.2rem; line-height: 1.45; margin-bottom: 0; text-wrap: pretty; }
+
+/* The mountain is pinned where its miniature sits, open or closed. Opening only carries, grows and parts it from there (--dx, --dy and --s, set in layers.js), so it is one move with no starting jump. */
+.piece { position: absolute; z-index: 1; right: 1.4rem; top: 40px; width: 760px; height: 620px; transform-origin: 100% 50%; transform: translate(0px, 0px) translateY(-50%) scale(.108); transition: transform .62s var(--move); pointer-events: none; }
+.piece canvas { position: absolute; left: 0; top: -250px; width: 760px; height: 990px; }
+.open .piece { transform: translate(var(--dx, -166px), var(--dy, 160px)) translateY(-50%) scale(var(--s, .312)); transition-duration: .76s; }
+
+/* each skill labels a layer */
+.accordion-skills { position: absolute; z-index: 0; inset: 0; max-width: none; pointer-events: none; display: block; }
+.accordion-skills li { position: absolute; top: var(--at); right: .4rem; width: auto; background: none; border-radius: 0; padding: 0; font-size: .8rem; line-height: 1.2; color: #212B26; display: flex; align-items: center; gap: 8px; white-space: nowrap; margin-top: -.6em; }
+.accordion-skills li::before { content: ''; position: absolute; right: 100%; margin-right: 8px; top: 50%; width: var(--len); border-top: 1px solid rgba(33, 43, 38, .3); transform-origin: 100% 50%; transform: rotate(var(--tilt)); }
+.accordion-skills li span { width: 154px; }
+.accordion-item:not(.open) .accordion-skills { visibility: hidden; }
+.accordion-item.open .accordion-skills li:nth-child(n) { transition-delay: calc(.38s + var(--n, 0) * .05s); }   /* the labels arrive as their layers do */
+@media (prefers-reduced-motion: reduce) { .piece, .accordion-item, .accordion-content, .accordion-inner * { transition: none !important; } }
+
+@media (max-width: 768px) {
+  .accordion-inner::before { display: none; }
+  .accordion-item { padding: 0 1rem; } .piece { right: .6rem; top: 24px; transform: translate(0px, 0px) translateY(-50%) scale(.075); }
+  .accordion-header { font-size: clamp(1.25rem, 6.2vw, 1.7rem); padding-right: 54px; } .accordion-inner > * { max-width: none; } .accordion-description { padding-bottom: 272px; font-size: 1.1rem; }
+  .open .piece { transform: translate(var(--dx, 0px), var(--dy, 0px)) translateY(-50%) scale(var(--s, .235)); }
+  .accordion-item.open .accordion-categories { transition-delay: .16s; } .accordion-item.open .accordion-description { transition-delay: .29s; }   /* the mountain crosses this spot first */
+  .accordion-skills li { font-size: .7rem; gap: 6px; right: .3rem; } .accordion-skills li span { width: 132px; }
+}
+
+/* names and icons dim together, and only while a row is actually under the pointer */
+.piece { opacity: 1; } .piece, .accordion-header { transition-property: transform, opacity; }
+@media (hover: hover) { .work-accordion:hover:not(:has(.accordion-item:hover)) .accordion-header { opacity: 1; } .work-accordion:has(.accordion-item:hover) .accordion-item:not(:hover):not(.open) .piece { opacity: .4; } }
+
+/* one quiet row of filters under the subtitle */
+.work-page .work-header { margin-bottom: 2rem; }
+.kinds { display: flex; flex-wrap: wrap; gap: .15rem 1.15rem; margin: .35rem 0 0; }
+.kinds button { all: unset; cursor: pointer; font-size: .7rem; line-height: 1.35; text-transform: uppercase; letter-spacing: .04em; color: #5F665F; padding: .38rem 0 .3rem; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; -webkit-tap-highlight-color: transparent; }
+.kinds button:hover { color: #1A4D2E; } .kinds button[aria-pressed=true] { color: #1A4D2E; border-color: #1A4D2E; } .kinds button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.accordion-item.away { height: 0 !important; margin-top: 0; margin-bottom: 0; border-width: 0 !important; opacity: 0; visibility: hidden; overflow: hidden; }
+.accordion-item.sizing { overflow: hidden; transition: height .6s var(--move), opacity .25s, visibility .5s, border-color .3s; }
+.accordion-item.top { border-top: 1px solid rgba(0, 0, 0, .08); } .work-accordion .accordion-item.top.open { border-top: 1.5px solid #212B26; }
+.accordion-header button { all: unset; cursor: pointer; } .accordion-header button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.mini-terrain-link { position: relative; } .emblem { position: absolute; left: -6px; top: -8px; max-width: none; } .turning { opacity: 0; transition: opacity .4s; } .live .turning { opacity: 1; } .live .emblem { visibility: hidden; }
+
+/* arriving from the homepage: its land shrinks into the emblem, the word Work travels to the heading, and the list comes in underneath */
+body.page.framed:not(.landed), .framed:not(.landed) .inner-header, .framed:not(.landed) .site-footer { background: none; }
+.framed .work-header > *, .framed .accordion-item, .framed .inner-header > :not(.mini-terrain-link), .framed .site-footer { animation: none !important; }
+.framed .work-header > * { opacity: 1 !important; transform: none !important; } .framed .emblem, .framed .turning { visibility: hidden; transition: none; } .framed.landed .mini-terrain-link:not(.live) .emblem, .framed.landed .turning { visibility: visible; } .framed:not(.landed) h1 { visibility: hidden; }
+.framed .lede, .framed .kinds, .framed .inner-header > :not(.mini-terrain-link), .framed .site-footer { transition: opacity .3s; }
+.framed.coming .lede, .framed.coming .kinds { transition-delay: .3s; }   /* the land passes over this spot first */
+.framed.coming .accordion-item { transition: opacity .42s ease-out calc(var(--n) * 34ms), transform .8s var(--settle) calc(var(--n) * 34ms); }
+.waiting .lede, .waiting .kinds, .waiting .inner-header > :not(.mini-terrain-link), .waiting .site-footer { opacity: 0 !important; } .waiting .accordion-item { opacity: 0; transform: translateY(26px); } .leaving .accordion-item { transform: none; transition: opacity .16s; }
+@media (prefers-reduced-motion: reduce) { .kinds button, .accordion-item.sizing, .framed * { transition: none !important; } }
+
+/* The open project has no card: its row parts, and what shows is the ground beneath, the sand of the cut land.
+   It comes up softly behind the name that was clicked, as tall as the name so it never strikes it through, reaches that row's own two lines, and goes down with the lower one as the row opens. It is never outside its row. */
+.accordion-item, .accordion-item.top, .work-accordion .accordion-item.open, .work-accordion .accordion-item.top.open { border-color: transparent; border-top-width: 0; background: none; box-shadow: none; margin-top: 0; margin-bottom: 0; }
+.accordion-item::before, .accordion-item::after, .work-accordion::after { content: ''; position: absolute; z-index: 0; left: calc(50% - 50vw); width: 100vw; pointer-events: none; }
+.accordion-item::before { top: calc(var(--head, 88px) * .2); bottom: calc(var(--head, 88px) * .2); background: linear-gradient(rgba(33, 43, 38, .15), rgba(33, 43, 38, .045) 3px, transparent 9px), linear-gradient(0deg, rgba(33, 43, 38, .055), transparent 6px) #F0EADA; visibility: hidden; transition: top .7s var(--move), bottom .7s var(--move), opacity .3s ease-in .3s, visibility 0s .7s; opacity: 0; }
+.accordion-item.open::before { top: 0; bottom: 0; visibility: visible; transition: top .5s var(--move), bottom .5s var(--move), opacity .2s ease-out, visibility 0s; opacity: 1; pointer-events: auto; }
+.accordion-item::after, .work-accordion::after { top: 0; height: 1px; background: #1F2A24; opacity: .15; }
+.work-accordion { position: relative; } .work-accordion::after { top: auto; bottom: 6rem; }   /* the last line, whichever row is last, above the list's own space underneath */
+.accordion-item.open { cursor: pointer; } .accordion-item.sizing { overflow: visible clip; } .work-content { overflow-x: clip; margin: 0 -4rem; padding: 0 4rem; }   /* out to the window's own edges, and nothing past them */
+.accordion-categories .category-pill { background: rgba(26, 77, 46, .13); } .accordion-description { color: #2F3A33; }
+.framed .work-accordion::after { transition: opacity .3s; } .waiting .work-accordion::after { opacity: 0; }
+@media (max-width: 768px) { .work-accordion::after { bottom: 0; } }
+@media (max-width: 480px) { .work-content { margin: 0 -1.5rem; padding: 0 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .accordion-item::before, .accordion-item .accordion-skills li { transition: none !important; } }
+/* running text is in the same face as on the other pages */
+.accordion-description { font: 400 .96rem/1.62 'SF Pro Text', system-ui, sans-serif; color: #2F3A33; }
+/* on a phone, one left edge with the other pages */
+@media (max-width: 480px) { .work-page .work-header { padding: 0; } .accordion-item { margin-left: -3rem; margin-right: -3rem; padding: 0 1.5rem; } .piece { right: 1.1rem; } .accordion-skills li { right: .8rem; } }
+/* going home, the list sinks as it fades while the land is already growing, so the page is never empty */
+.leaving .accordion-item { transform: translateY(16px); transition: opacity .34s ease-in, transform .42s ease-in; } .framed.leaving :is(.lede, .kinds) { transition: opacity .26s ease-in; }
+/* a phone has no pointer to part a mountain and say so: a small cross beside each name does, and closes to a dash when its row is open */
+@media (hover: none) { .accordion-header { position: relative; } .accordion-header::before, .accordion-header::after { content: ''; position: absolute; left: 0; top: 50%; width: 11px; height: 1px; margin-top: 0; background: #5C665E; transition: transform .7s var(--move); } .accordion-header::after { transform: rotate(90deg); } .accordion-item.open .accordion-header::after { transform: rotate(0deg); } .accordion-header button { padding-left: 25px; } }

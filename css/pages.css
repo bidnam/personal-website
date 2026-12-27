@@ -1,0 +1,16 @@
+/* the same on all four pages */
+.menu-overlay .overlay-nav .overlay-link { transition: opacity .3s ease-in-out, transform .4s cubic-bezier(.19, 1, .22, 1); } .menu-overlay.going .overlay-link:not(.chosen), .menu-overlay.going .overlay-footer { opacity: 0 !important; transition: opacity .15s ease-out !important; } .menu-overlay.going .chosen { opacity: 1 !important; } .menu-overlay.taken .chosen { visibility: hidden; } .menu-overlay.taken { transition: opacity .3s cubic-bezier(.2, 0, 0, 1), visibility .3s; }   /* the green goes quickly and the word turns dark in the middle of that, so it is never lost against it */
+.overlay-link { -webkit-tap-highlight-color: transparent; } .overlay-link[aria-current] { font-style: italic; }   /* where you are, in the hand of the mountains' names */
+:root body h1 { font-size: 2rem; } @media (max-width: 768px) { :root body h1 { font-size: 1.75rem; } }   /* one size for the heading on all four pages, since the same word lands in each */
+.held h1 { visibility: hidden !important; }
+/* handing the land on (menu.js) */
+.handed > :not(.menu-overlay), .handed > :not(.menu-overlay) * { visibility: hidden !important; transition: none !important; } .fading { opacity: 0; transition: opacity .24s ease-out; }
+/* text goes out softly under the header and the footer rather than being cut; under the header only once the page has moved, so a heading at rest is never touched */
+.inner-header::after, .site-footer::before { content: ''; position: absolute; left: 0; right: 0; height: 40px; pointer-events: none; } .inner-header::after { opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; } .scrolled .inner-header::after { opacity: 1; visibility: visible; }   /* hidden as well as clear: Chrome sometimes left it painted over the heading when a page opened on its own */
+.inner-header::after { top: 100%; background: linear-gradient(var(--bg-primary), rgba(248, 246, 241, 0)); } .site-footer::before { bottom: 100%; background: linear-gradient(rgba(248, 246, 241, 0), var(--bg-primary)); }
+.inner-header.menu-open::after, .framed:not(.landed) .inner-header::after, .framed:not(.landed) .site-footer::before { display: none; }
+/* small print that can be read */
+.inner-name { color: #66665F; } .footer-copyright { color: #66665F; opacity: 1; } .footer-links a { color: #66665F; opacity: .9; }
+/* leaving, the heading goes with the rest of the page */
+.framed.leaving h1 { visibility: visible !important; opacity: 0 !important; transition: opacity .26s ease-in !important; }
+@media (prefers-reduced-motion: reduce) { .framed.leaving h1 { transition: none !important; } }

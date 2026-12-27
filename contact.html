@@ -16,13 +16,15 @@
   <meta property="og:image" content="https://www.bidnam.com/assets/headshot.jpg">
   <meta name="twitter:card" content="summary">
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG"></script>
+  <!-- Google Analytics. The homepage keeps the other pages ready behind it, so a page counts a visit only when it is the one in the window; moves between them change the address, which Analytics counts by itself -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-6XEWQSX2ZG');
+    if (parent === self) {
+      gtag('js', new Date());
+      gtag('config', 'G-6XEWQSX2ZG');
+      document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG' }));
+    }
   </script>
 
   <!-- Fonts -->
@@ -32,14 +34,18 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/contact.css">
+  <link rel="stylesheet" href="css/pages.css">
+
+  <!-- Scripts. menu.js first: it is how this page asks the homepage for another -->
+  <script>const PAGE = 'contact';</script>
+  <script src="js/menu.js"></script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js" } }</script>
+  <script type="module" src="js/contact.js?v=2"></script>
 </head>
-<body class="page contact-page">
+<body class="page reach">
   <header class="inner-header">
     <a href="index.html" class="inner-name">Bidnam Lee</a>
-
-    <a href="index.html" class="mini-terrain-link" title="Return to terrain">
-      <canvas id="mini-terrain"></canvas>
-    </a>
 
     <div class="menu-wrapper">
       <button class="menu-toggle" aria-label="Menu">
@@ -82,20 +88,14 @@
     </footer>
   </div>
 
-  <main class="page-content">
-    <header class="page-header">
-      <h1>Contact</h1>
-    </header>
-
-    <p class="lede">Let's do big things together.</p>
-
-    <div class="contact-content">
-      <p class="contact-intro">Whether you're working through a hard problem, curious about strategy, or just want to swap notes over coffee, reach out. Who knows where it might go?</p>
-
-      <p class="contact-links">Drop me a line at <a href="mailto:bidnam@gmail.com">bidnam@gmail.com</a> or on <a href="https://www.linkedin.com/in/bidnam/" target="_blank" rel="noopener">LinkedIn</a>.</p>
-
-      <p class="contact-note">Based in Brooklyn, NY.</p>
-    </div>
+  <main>
+    <h1>Contact</h1>
+    <img class="mine" src="assets/contact-land.webp" alt=""><canvas class="their" aria-hidden="true"></canvas><canvas class="line" aria-hidden="true"></canvas>
+    <a class="below" href="index.html" aria-label="Home, back to the land"><span aria-hidden="true">Home</span></a>
+    <p class="big"><span>Let's do big </span><span>things together.</span></p>
+    <p class="intro">Whether you're working through a hard problem, curious about strategy, or just want to swap notes over coffee, reach out. Who knows where it might go?</p>
+    <p class="mail">Drop me a line at <br><a href="mailto:bidnam@gmail.com">bidnam@gmail.com</a> or on <a href="https://www.linkedin.com/in/bidnam/" target="_blank" rel="noopener">LinkedIn</a>.</p>
+    <p class="note">Based in <span>Brooklyn, NY.</span></p>
   </main>
 
   <footer class="site-footer">
@@ -113,9 +113,5 @@
       </a>
     </div>
   </footer>
-
-  <!-- Three.js -->
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js" } }</script>
-  <script type="module" src="js/mini-terrain.js"></script>
 </body>
 </html>

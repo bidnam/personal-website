@@ -16,13 +16,15 @@
   <meta property="og:image" content="https://www.bidnam.com/assets/headshot.jpg">
   <meta name="twitter:card" content="summary">
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG"></script>
+  <!-- Google Analytics. The homepage keeps the other pages ready behind it, so a page counts a visit only when it is the one in the window; moves between them change the address, which Analytics counts by itself -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-6XEWQSX2ZG');
+    if (parent === self) {
+      gtag('js', new Date());
+      gtag('config', 'G-6XEWQSX2ZG');
+      document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-6XEWQSX2ZG' }));
+    }
   </script>
 
   <!-- Fonts -->
@@ -32,13 +34,21 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/work.css">
+  <link rel="stylesheet" href="css/pages.css">
+
+  <!-- Scripts. menu.js first: it is how this page asks the homepage for another -->
+  <script>const PAGE = 'work';</script>
+  <script src="js/menu.js"></script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js" } }</script>
+  <script type="module" src="js/work.js?v=2"></script>
 </head>
 <body class="page work-page">
   <header class="inner-header">
     <a href="index.html" class="inner-name">Bidnam Lee</a>
 
     <a href="index.html" class="mini-terrain-link" title="Return to terrain">
-      <canvas id="mini-terrain"></canvas>
+      <img class="emblem" src="assets/emblem-still.webp" alt="" width="112" height="80">
     </a>
 
     <div class="menu-wrapper">
@@ -318,8 +328,5 @@
   </footer>
 
   <!-- Three.js -->
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js" } }</script>
-  <script type="module" src="js/mini-terrain.js"></script>
-  <script src="js/work.js"></script>
 </body>
 </html>

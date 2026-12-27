@@ -1,0 +1,23 @@
+/* Contact: your land close by, theirs far off, and a dotted line between them. One screen, no scrolling. */
+html, body.page.reach { height: 100%; overflow: hidden; } .reach main { position: fixed; inset: 0; margin: 0; padding: 0; max-width: none; } .reach .inner-header { background: none; }
+.reach :is(.big, .inner-header > *, .site-footer) { animation: none; }
+.reach .site-footer { display: none; }   /* it holds the same two links again, and would cut across the land */
+.mine, .their, .line, .below { position: absolute; left: 0; top: 0; } .mine { max-width: none; } .line { width: 100%; height: 100%; pointer-events: none; }
+.their { opacity: 0; transition: opacity 1.1s ease-out; } .their.on { opacity: 1; }
+.reach main > :is(h1, p) { position: absolute; margin: 0; max-width: none; animation: none; opacity: 1; transform: none; color: #1A1A1A; }
+.reach h1 { font: 500 2rem/normal Cormorant, Georgia, serif; }
+.big { font-family: Cormorant, Georgia, serif; font-weight: 500; line-height: 1.02; letter-spacing: -.015em; white-space: nowrap; } .big span { display: block; }
+.reach main > .intro { color: #3F453F; line-height: 1.6; text-wrap: pretty; } @media (max-width: 699px), (max-height: 499px) { .reach main > .intro { line-height: 1.5; } } .mail { font-family: Cormorant, Georgia, serif; font-weight: 500; line-height: 1.2; text-align: center; white-space: nowrap; } .reach main > .note { color: #525852; font: 500 17px/1.3 Cormorant, Georgia, serif; text-align: right; } .note span { white-space: nowrap; } @media (max-width: 699px) { .reach main > .note { font-size: 14.5px; line-height: 1.2; } .note span { display: block; } }
+.reach main a:not(.below) { color: inherit; white-space: nowrap; border: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; text-decoration-color: rgba(26, 77, 46, .45); transition: color .25s, text-decoration-color .9s; }
+.reach main .mail.passing a { text-decoration-color: #1A4D2E; transition: color .25s, text-decoration-color .12s; }
+.reach main a:not(.below):is(:hover, :focus-visible) { color: #1A4D2E; text-decoration-color: #1A4D2E; } .reach a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* your land is the way home, as it is on Explorations */
+.below span { position: absolute; font: italic 500 1.1rem/1 Cormorant, Georgia, serif; color: #1A4D2E; background: #F8F6F1; padding: .35em .6em .45em; border-radius: 99px; opacity: 0; transition: opacity .25s; } .below:is(:hover, :focus-visible) span { opacity: 1; }
+
+/* arriving from the homepage, whose own land is the one you see */
+.framed .mine { display: none; } .framed, body.page.reach.framed { background: none; } .framed:not(.landed) h1 { visibility: hidden; } .framed :is(.big span, main > p:not(.big), .inner-header > *, .site-footer) { transition: opacity .5s ease-out, transform .9s cubic-bezier(.19, 1, .22, 1); }
+.framed.coming :is(.big span:nth-child(2)) { transition-delay: .07s; } .framed.coming .intro { transition-delay: .2s; } .framed.coming .mail { transition-delay: .28s; } .framed.coming .note { transition-delay: .36s; }
+.waiting.reach :is(.big span, main > p:not(.big), .inner-header > *, .site-footer) { opacity: 0; } .waiting.reach :is(.big span, main > p:not(.big)) { transform: translateY(22px); } .framed.leaving *:not(.their) { transition: opacity .2s !important; transform: none !important; } .framed.leaving .their { transition: opacity .2s !important; }   /* the far land's place is a transform of its own: it fades where it stands */
+.waiting .their { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .reach * { transition: none !important; } }
