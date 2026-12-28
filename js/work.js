@@ -24,7 +24,8 @@ document.querySelectorAll('.accordion-item').forEach((item, i) => {
     const turning = live && !still.matches && (SPEED[me.state] || Math.abs(me.speed) > .004 || Math.abs(layers[3].turn - me.raw) > .002);
     if (!parting) me.near = open; if (!parting && !turning) me.speed = 0;
     const box = canvas.getBoundingClientRect(), seen = box.bottom > 0 && box.top < innerHeight;
-    if (seen && (parting || !open || (me.odd = !me.odd))) me.draw(); return parting || turning; };
+    const last = !parting && !turning;   /* the last step is drawn even off screen: a row that folded shut out of sight kept its parted picture */
+    if ((seen || last) && (last || parting || !open || (me.odd = !me.odd))) me.draw(); return parting || turning; };
   me.go = () => { const next = item.classList.contains('open') ? 'open' : item.matches(':hover') && matchMedia('(hover: hover)').matches ? 'hover' : 'rest'; if (next === me.state) return; me.was = me.state; me.state = next; me.t0 = performance.now();
     if (next === 'open') { me.near = true; if (live && !still.matches) me.speed = KICK * .35; } layers.forEach((l, k) => { l.from = l.at; l.to = parted[next](k, item.sink || 0); }); if (next !== 'rest') live?.prepare(i); wake(); };
   const said = () => press.setAttribute('aria-expanded', item.classList.contains('open')); said(); new MutationObserver(() => { said(); me.go(); }).observe(item, { attributes: true, attributeFilter: ['class'] });
@@ -51,7 +52,8 @@ const small = import('./emblem.js').then(M => M.emblem(globe)).then(e => { top_ 
 // and the mountain's own move is measured here: from its miniature to its place in the open row
 function place(item, i) {
   const small = innerWidth <= 768, w = item.clientWidth, tight = innerWidth <= 480, size = small ? Math.min(.235, (w - (tight ? 200 : 168)) / 720) : w < 740 ? .25 : .312, rooms = PIECES[i].slice(0, 4).map((l, k) => ({ ...l.room, up: 118 - k * 118 })), top = Math.min(...rooms.map(r => r.y + r.up)), end = Math.max(...rooms.map(r => r.y + r.up + r.h)), lift = (310 - (top + end) / 2) * size;
-  const mid = small ? item.querySelector('.accordion-header').offsetHeight + item.querySelector('.accordion-inner').scrollHeight + 20 - 138 : 220;   // the middle of the mountain's room, measured down the finished row
+  const tall = (end - top) * size; if (small) item.style.setProperty('--room', Math.round(tall + 6) + 'px'); else item.style.removeProperty('--room');   /* on a phone the mountain stands under the words, in a room as tall as itself (css/work.css): a fixed room left a wide blank above the shorter ones */
+  const mid = small ? item.querySelector('.accordion-header').offsetHeight + item.querySelector('.accordion-inner').scrollHeight - 6 - tall / 2 : 220;   // the middle of the mountain's room, measured down the finished row
   { const [low, , , high] = PIECES[i], z = small ? .075 : .108, middle = 310 + (item.querySelector('.accordion-header').offsetHeight / 2 - (small ? 24 : 40)) / z; item.sink = middle - (high.y - 186 + low.y + low.h) / 2; }
   item.style.setProperty('--head', item.querySelector('.accordion-header').offsetHeight + 'px'); item.style.setProperty('--s', size); item.style.setProperty('--art', 188 + 760 * size + 'px'); item.style.setProperty('--dx', (small ? 760 * size - (w - 9.6) + (tight ? 30 : 0) : -166) + 'px'); item.style.setProperty('--dy', mid + lift - (small ? 24 : 40) + 'px');
   item.querySelectorAll('.accordion-skills li').forEach((li, n) => { const k = 3 - n, up = 118 - k * 118, y = (PIECES[i][k].point[2] + PIECES[i][k].point[1] * .515 * .5 + REACH[i].layers[k].dy + up - 310) * size + lift;   // the words sit level with the middle of their layer
@@ -66,12 +68,15 @@ lines(); addEventListener('resize', lines); document.fonts.ready.then(lines);
 // Its name glides to where the whole project will be in view, judged by its finished height, while everything around it moves.
 // The finished height is its name, its whole inside and the open row's space underneath (1.25rem in work.css). The row's height on the way there is no guide: it runs ahead of its inside, and judging by it sent the page down and back up.
 { const rows = [...document.querySelectorAll('.accordion-item')]; let turn = 0; const stop = () => turn++; ['wheel', 'touchstart', 'keydown'].forEach(k => addEventListener(k, stop, { passive: true }));   // the visitor's own scrolling always wins
+  /* A row closing while its name is off screen: its mountain would glide home out of sight, and Safari drops such a mountain at once (it judges a moving layer by where it will end). So there it fades where it stands, then is set home unseen. */
+  const leave = r => { const h = r.querySelector('.accordion-header').getBoundingClientRect(); if (still.matches || (h.bottom > 0 && h.top < innerHeight)) return; r.classList.add('homing'); clearTimeout(r.shut); r.shut = setTimeout(() => { r.classList.add('homed'); r.classList.remove('homing'); r.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('homed'))); }, 280); };   /* not 'away': the filters use that name to take a row out of the list */
   rows.forEach(item => item.querySelector('.accordion-header').addEventListener('click', () => {
     const opening = !item.classList.contains('open'), from = item.getBoundingClientRect().top, mine = ++turn, t0 = performance.now(), inner = item.querySelector('.accordion-inner'); let last = 0, calm = 0;
-    rows.forEach(r => r.classList.remove('open')); if (!opening) return; place(item, rows.indexOf(item)); item.classList.add('open');
-    const follow = () => { if (mine !== turn) return; const roof = document.querySelector('.inner-header').getBoundingClientRect().bottom + 14, floor = document.querySelector('.site-footer').getBoundingClientRect().top - 20;
+    rows.forEach(r => { if (r.classList.contains('open')) leave(r); r.classList.remove('open'); }); if (!opening) return; clearTimeout(item.shut); item.classList.remove('homing', 'homed'); place(item, rows.indexOf(item)); item.classList.add('open');
+    const follow = () => { if (mine !== turn) return; const roof = document.querySelector('.inner-header').getBoundingClientRect().bottom + 14, foot = document.querySelector('.site-footer'), floor = (getComputedStyle(foot).position === 'fixed' ? foot.getBoundingClientRect().top : innerHeight) - 20;   /* on a phone the footer moves with the list, so the screen's foot is the floor */
       const box = item.getBoundingClientRect(), tall = item.querySelector('.accordion-header').offsetHeight + inner.scrollHeight + 1.25 * parseFloat(getComputedStyle(document.documentElement).fontSize), goal = Math.max(roof, Math.min(from, floor - tall)), p = still.matches ? 1 : Math.min(1, (performance.now() - t0) / 700), e = move(p);
-      const off = box.top - (from + (goal - from) * e); if (Math.abs(off) > .5) scrollBy({ top: off, behavior: 'instant' });
+      let down = 0; for (let n = item; n; n = n.offsetParent) down += n.offsetTop;   /* the row's place in the page, which no scroll changes. Correcting by where the row was last seen made Safari overshoot and the list bounce: what it reports lags its own scroll */
+      const want = down - (from + (goal - from) * e); if (Math.abs(want - scrollY) > .5) scrollTo({ top: want, behavior: 'instant' });
       calm = Math.abs(box.height - last) < .5 ? calm + 1 : 0; last = box.height; if (p < 1 || calm < 6) requestAnimationFrame(follow); }; follow();
   })); }
 
@@ -100,7 +105,12 @@ if (parent !== self) { const page = document.body, home = m => parent.postMessag
   const meet = () => { const h = document.querySelector('h1'); home({ work: 'ready', h1: { ...at(h), size: parseFloat(getComputedStyle(h).fontSize) }, pin: { x: at(spot).x + PIN.x, y: at(spot).y + PIN.y, unit: PIN.unit } }); };
   addEventListener('message', e => { if (e.data?.home === 'coming') { page.classList.add('coming'); page.offsetHeight; page.classList.remove('waiting'); } if (e.data?.home === 'landed') { if (top_) { top_.angle = e.data.angle; top_.speed = 0; top_.shown = true; top_.draw(); } page.classList.add('landed'); setTimeout(() => page.classList.remove('coming'), 1100); } });
   const put = () => { if (document.querySelector('.menu-overlay').classList.contains('active')) document.querySelector('.menu-toggle').click();
-    scrollTo(0, 0); meet(); page.classList.add('waiting', 'leaving'); page.classList.remove('landed'); setTimeout(() => page.classList.remove('leaving'), 400); const angle = top_?.angle ?? -.35; if (top_) top_.shown = false; return angle; };
+    const main_ = document.querySelector('main'), cut = document.querySelector('.inner-header').getBoundingClientRect().bottom - main_.getBoundingClientRect().top;
+    /* a page left while scrolled fades where it stands, cut off at the header's edge, and goes back to its top once it is unseen: sent there first, the reader saw the top of the page flash up */
+    if (scrollY > 0) { if (cut > 0) main_.style.clipPath = `inset(${cut}px -50px -50px -50px)`; setTimeout(() => { main_.style.clipPath = ''; scrollTo(0, 0); meet(); }, 440); } else meet();
+    page.classList.add('waiting', 'leaving'); setTimeout(() => page.classList.remove('leaving'), 400); const angle = top_?.angle ?? -.35;
+    requestAnimationFrame(() => requestAnimationFrame(() => { page.classList.remove('landed'); if (top_) top_.shown = false; }));   /* two frames on, when the great land is drawn beneath: let go at once, the small land blinked out */
+    return angle; };
   addEventListener('message', e => { if (e.data?.home === 'aside') { put(); pageSet(); } if (e.data?.home === 'onward') onward(put); });
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || a.target === '_blank' || !/\.html$/.test(a.getAttribute('href'))) return; e.preventDefault(); if (!/index\.html$/.test(a.getAttribute('href'))) return pageTo(a); home({ work: 'home', angle: put() }); });
   addEventListener('resize', meet); Promise.all([document.fonts.ready, Promise.race([small, new Promise(r => setTimeout(r, 4000))])]).then(() => setTimeout(meet, 100)); }

@@ -15,7 +15,7 @@
 /* The mountain is pinned where its miniature sits, open or closed. Opening only carries, grows and parts it from there (--dx, --dy and --s, set in layers.js), so it is one move with no starting jump. */
 .piece { position: absolute; z-index: 1; right: 1.4rem; top: 40px; width: 760px; height: 620px; transform-origin: 100% 50%; transform: translate(0px, 0px) translateY(-50%) scale(.108); transition: transform .62s var(--move); pointer-events: none; }
 .piece canvas { position: absolute; left: 0; top: -250px; width: 760px; height: 990px; }
-.open .piece { transform: translate(var(--dx, -166px), var(--dy, 160px)) translateY(-50%) scale(var(--s, .312)); transition-duration: .76s; }
+.open .piece, .homing .piece { transform: translate(var(--dx, -166px), var(--dy, 160px)) translateY(-50%) scale(var(--s, .312)); transition-duration: .76s; }
 
 /* each skill labels a layer */
 .accordion-skills { position: absolute; z-index: 0; inset: 0; max-width: none; pointer-events: none; display: block; }
@@ -29,26 +29,26 @@
 @media (max-width: 768px) {
   .accordion-inner::before { display: none; }
   .accordion-item { padding: 0 1rem; } .piece { right: .6rem; top: 24px; transform: translate(0px, 0px) translateY(-50%) scale(.075); }
-  .accordion-header { font-size: clamp(1.25rem, 6.2vw, 1.7rem); padding-right: 54px; } .accordion-inner > * { max-width: none; } .accordion-description { padding-bottom: 272px; font-size: 1.1rem; }
-  .open .piece { transform: translate(var(--dx, 0px), var(--dy, 0px)) translateY(-50%) scale(var(--s, .235)); }
+  .accordion-header { font-size: clamp(1.25rem, 6.2vw, 1.7rem); padding-right: 54px; } .accordion-inner > * { max-width: none; } .accordion-description { padding-bottom: var(--room, 272px); font-size: 1.1rem; }
+  .open .piece, .homing .piece { transform: translate(var(--dx, 0px), var(--dy, 0px)) translateY(-50%) scale(var(--s, .235)); }
   .accordion-item.open .accordion-categories { transition-delay: .16s; } .accordion-item.open .accordion-description { transition-delay: .29s; }   /* the mountain crosses this spot first */
   .accordion-skills li { font-size: .7rem; gap: 6px; right: .3rem; } .accordion-skills li span { width: 132px; }
 }
 
 /* names and icons dim together, and only while a row is actually under the pointer */
-.piece { opacity: 1; } .piece, .accordion-header { transition-property: transform, opacity; }
+.piece { opacity: 1; } .piece, .accordion-header { transition-property: transform, opacity; } .accordion-item.homing .piece { opacity: 0; transition: opacity .24s ease-out; } .accordion-item.homed .piece { transition: none; }   /* see leave() in js/work.js */
 @media (hover: hover) { .work-accordion:hover:not(:has(.accordion-item:hover)) .accordion-header { opacity: 1; } .work-accordion:has(.accordion-item:hover) .accordion-item:not(:hover):not(.open) .piece { opacity: .4; } }
 
 /* one quiet row of filters under the subtitle */
 .work-page .work-header { margin-bottom: 2rem; }
 .kinds { display: flex; flex-wrap: wrap; gap: .15rem 1.15rem; margin: .35rem 0 0; }
 .kinds button { all: unset; cursor: pointer; font-size: .7rem; line-height: 1.35; text-transform: uppercase; letter-spacing: .04em; color: #5F665F; padding: .38rem 0 .3rem; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; -webkit-tap-highlight-color: transparent; }
-.kinds button:hover { color: #1A4D2E; } .kinds button[aria-pressed=true] { color: #1A4D2E; border-color: #1A4D2E; } .kinds button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { .kinds button:hover { color: #1A4D2E; } }   /* a finger leaves hover behind, and a touched filter looked half chosen */ .kinds button[aria-pressed=true] { color: #1A4D2E; border-color: #1A4D2E; } .kinds button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .accordion-item.away { height: 0 !important; margin-top: 0; margin-bottom: 0; border-width: 0 !important; opacity: 0; visibility: hidden; overflow: hidden; }
 .accordion-item.sizing { overflow: hidden; transition: height .6s var(--move), opacity .25s, visibility .5s, border-color .3s; }
 .accordion-item.top { border-top: 1px solid rgba(0, 0, 0, .08); } .work-accordion .accordion-item.top.open { border-top: 1.5px solid #212B26; }
 .accordion-header button { all: unset; cursor: pointer; } .accordion-header button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
-.mini-terrain-link { position: relative; } .emblem { position: absolute; left: -6px; top: -8px; max-width: none; } .turning { opacity: 0; transition: opacity .4s; } .live .turning { opacity: 1; } .live .emblem { visibility: hidden; }
+.mini-terrain-link { position: relative; } .emblem { position: absolute; left: -6px; top: -8px; max-width: none; } .turning { opacity: 0; transition: opacity .4s; } .live .turning { opacity: 1; } .live .emblem { opacity: 0; visibility: hidden; transition: opacity .22s .2s, visibility 0s .42s; }   /* the still hands over to the live one as it comes in: hidden at once, the land blinked on load */
 
 /* arriving from the homepage: its land shrinks into the emblem, the word Work travels to the heading, and the list comes in underneath */
 body.page.framed:not(.landed), .framed:not(.landed) .inner-header, .framed:not(.landed) .site-footer { background: none; }
@@ -79,7 +79,7 @@ body.page.framed:not(.landed), .framed:not(.landed) .inner-header, .framed:not(.
 /* running text is in the same face as on the other pages */
 .accordion-description { font: 400 .96rem/1.62 'SF Pro Text', system-ui, sans-serif; color: #2F3A33; }
 /* on a phone, one left edge with the other pages */
-@media (max-width: 480px) { .work-page .work-header { padding: 0; } .accordion-item { margin-left: -3rem; margin-right: -3rem; padding: 0 1.5rem; } .piece { right: 1.1rem; } .accordion-skills li { right: .8rem; } }
+@media (max-width: 480px) { .work-page .work-header { padding: 0; } .accordion-item { margin-left: -3rem; margin-right: -3rem; padding: 0 1.5rem; } .piece { right: 1.1rem; } .accordion-skills li { right: 1.2rem; } .accordion-skills li::before { width: 22px; } }   /* the longest label now ends at the page's own margin; its line is shorter by as much, so it starts where it did */
 /* going home, the list sinks as it fades while the land is already growing, so the page is never empty */
 .leaving .accordion-item { transform: translateY(16px); transition: opacity .34s ease-in, transform .42s ease-in; } .framed.leaving :is(.lede, .kinds) { transition: opacity .26s ease-in; }
 /* a phone has no pointer to part a mountain and say so: a small cross beside each name does, and closes to a dash when its row is open */

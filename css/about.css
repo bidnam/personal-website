@@ -1,6 +1,6 @@
 /* About: plain prose. The only thing on the page that breaks the rules is the photo. */
 :root { --settle: cubic-bezier(.19, 1, .22, 1); }
-.mini-terrain-link { position: relative; } .emblem { position: absolute; left: -6px; top: -8px; max-width: none; } .turning { opacity: 0; transition: opacity .4s; } .live .turning { opacity: 1; } .live .emblem { visibility: hidden; }
+.mini-terrain-link { position: relative; } .emblem { position: absolute; left: -6px; top: -8px; max-width: none; } .turning { opacity: 0; transition: opacity .4s; } .live .turning { opacity: 1; } .live .emblem { opacity: 0; visibility: hidden; transition: opacity .22s .2s, visibility 0s .42s; }   /* the still hands over to the live one as it comes in: hidden at once, the land blinked on load */
 .editorial-photo img { filter: grayscale(1); border-radius: 0; } .about-text p { text-wrap: pretty; } .about-text a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: #1A4D2E; }
 .flash { all: unset; cursor: pointer; display: inline; color: inherit; text-decoration: underline dotted #1A4D2E; text-decoration-thickness: 1.5px; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; } .flash:hover, .flash.on { color: #1A4D2E; text-decoration-color: #1A4D2E; }   /* underlined exactly as the links in this text are: a border sat lower than their line */ .flash:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* no easing in or out: it is there, and then it is not */
@@ -14,3 +14,5 @@ body.page.framed:not(.landed), .framed:not(.landed) .inner-header, .framed:not(.
 .framed.coming :is(.editorial-photo, .about-text p) { transition: opacity .42s ease-out calc(var(--n) * 60ms), transform .8s var(--settle) calc(var(--n) * 60ms); }
 .waiting :is(.lede, .inner-header > :not(.mini-terrain-link), .site-footer) { opacity: 0 !important; } .waiting :is(.editorial-photo, .about-text p) { opacity: 0 !important; transform: translateY(26px); } .leaving :is(.editorial-photo, .about-text p) { transform: translateY(16px) !important; transition: opacity .34s ease-in, transform .42s ease-in; } .framed.leaving .lede { transition: opacity .26s ease-in; }
 @media (prefers-reduced-motion: reduce) { .framed * { transition: none !important; } }
+/* a short phone screen: a smaller portrait, so the page's first words are on the screen when it opens */
+@media (max-width: 600px) and (max-height: 620px) { .editorial-photo img { max-width: 150px; } .editorial-layout { gap: 1.25rem; } .about-page .page-header { margin-bottom: 1rem; } }

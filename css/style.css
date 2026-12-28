@@ -4,6 +4,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;   /* the site answers a touch with its own motion; the browser's gray box flashed over names and rows */
 }
 
 :root {
@@ -294,13 +295,13 @@ body.scroll-cue .peak-line.visible {
     width: 48px;
     height: 48px;
     background: rgba(248, 246, 241, 0.85);
-    border: 1px solid rgba(122, 122, 122, 0.2);
+    border: 1px solid rgba(26, 26, 26, 0.24);
     border-radius: 50%;
     font-family: 'Cormorant', Georgia, serif;
   font-weight: 500;
     font-size: 1.5rem;
     line-height: 1;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     align-items: center;
     touch-action: manipulation;
     justify-content: center;
@@ -880,8 +881,10 @@ body.page {
   transition: all 0.3s ease;
 }
 
-.menu-toggle:hover span {
-  background: var(--accent);
+@media (hover: hover) {   /* a finger leaves hover behind: the lines stayed green after the menu closed */
+  .menu-toggle:hover span {
+    background: var(--accent);
+  }
 }
 
 /* Menu Wrapper for positioning */
@@ -966,6 +969,18 @@ body.page {
   gap: 0.3rem;
 }
 
+/* The page you are on is set in italic, which is narrower, and the list is centered by its width: so it stood about 10px
+   farther right on Explorations than elsewhere. This unseen line keeps the list as wide as its widest word in upright type. */
+.menu-overlay .overlay-nav::after {
+  content: 'Explorations';
+  font: 500 clamp(2.5rem, 8vw, 5rem)/1 'Cormorant', Georgia, serif;
+  height: 0;
+  margin-top: -0.3rem;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .menu-overlay .overlay-link {
   font-family: 'Cormorant', Georgia, serif;
   font-weight: 500;
@@ -1026,7 +1041,7 @@ body.page {
 
 .menu-overlay .overlay-footer-copyright {
   font-size: 0.85rem;
-  color: rgba(248, 246, 241, 0.6);
+  color: rgba(248, 246, 241, 0.78);
 }
 
 .menu-overlay .overlay-footer-links {
@@ -1035,7 +1050,7 @@ body.page {
 }
 
 .menu-overlay .overlay-footer-links a {
-  color: rgba(248, 246, 241, 0.6);
+  color: rgba(248, 246, 241, 0.78);
   transition: color 0.2s ease;
 }
 

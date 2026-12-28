@@ -33,6 +33,7 @@ let targetCameraY = 4.0;
 let targetCameraZ = 7.5;
 let targetTerrainOffsetY = 0;
 let currentTerrainOffsetY = 0;
+let openCameraY = 4.0, openCameraZ = 7.5, openTerrainOffsetY = 0;   // the same three for the land fully opened: they differ only on a short phone
 
 function updateCameraTargetForViewport() {
   const width = window.innerWidth;
@@ -50,9 +51,31 @@ function updateCameraTargetForViewport() {
 
   // Push terrain down on smaller screens to make room for header
   targetTerrainOffsetY = -2.0 + (0 - (-2.0)) * t;  // -2.0 → 0 (more offset on mobile)
+
+  // A short phone screen (an iPhone SE with the browser's bars showing is about 375 by 548) leaves less room between the
+  // words at the top and the arrows at the bottom than the land and its names need, and the names ran into the words.
+  // On a phone the land's place on screen is a straight line in the screen's height: its highest summit falls at about
+  // 0.479 H - 83.5 and its foot at 0.838 H - 81, and one unit of it is about 0.073 H tall. So work out the room there is,
+  // stand farther back if the land is too tall for it, and set the land lower until the air above its names matches the
+  // air under its foot. It is only ever set lower: a tall phone, where there is already more air above, stays as it was.
+  // work-page-studies/small-screens/check.mjs fails if any of this stops holding.
+  if (width < 480) {
+    const H = window.innerHeight, box = q => document.querySelector(q)?.getBoundingClientRect();
+    const words = box('.ask')?.bottom || 154, arrows = box('.peak-nav-container'), foot = (arrows?.height ? arrows.top : box('.hint-mobile')?.top || H - 70) - 6;
+    const NAME = 64;   /* a name and its line stand 52px above a summit, and 12px of air */
+    const top = 0.479 * H - 83.5, bottom = 0.838 * H - 81, fit = Math.max(0.8, Math.min(1, (foot - words - NAME) / (bottom - top), 0.94 * width / (0.465 * H)));   /* the last: at its widest turn the land is 0.465 H across, which on a tall phone is the whole width of the screen, so it is kept to 94% of it */
+    const spare = Math.max(0, foot - words - NAME - fit * (bottom - top)), down = Math.max(0, words + NAME + spare / 2 - (H / 2 + fit * (top - H / 2)));
+    // Opened, the top pieces and their names rise about 1.55 units and the foot drops about 0.2 (fitted to what the check measures on screens from 320 by 460 to 390 by 700). Where that would carry the names into the words, the opened land stands farther back and lower still, only as far as it must.
+    const rise = 1.55 * 0.073 * H, drop = 0.2 * 0.073 * H, fit1 = Math.min(fit, Math.max(0.62, (foot - words - NAME) / (bottom - top + rise + drop))), down1 = Math.max(down, words + NAME - (H / 2 + fit1 * (top - rise - H / 2)) + (1 - fit1) * 0.14 * H);   /* the last term: standing back does not shrink the picture quite about its middle, and the check measured the names that much too high */
+    openCameraY = targetCameraY / fit1; openCameraZ = targetCameraZ / fit1; openTerrainOffsetY = targetTerrainOffsetY - down1 / (0.073 * H * fit1);
+    targetCameraY /= fit; targetCameraZ /= fit; targetTerrainOffsetY -= down / (0.073 * H * fit);
+  } else { openCameraY = targetCameraY; openCameraZ = targetCameraZ; openTerrainOffsetY = targetTerrainOffsetY; }
 }
 
 updateCameraTargetForViewport();
+camera.position.set(0, targetCameraY, targetCameraZ); currentTerrainOffsetY = targetTerrainOffsetY;   // start where it will rest: easing in from the desktop view, a phone's land arrived too large and shrank
+let restCameraY = targetCameraY, restCameraZ = targetCameraZ, restOffsetY = targetTerrainOffsetY, openLead = 0;
+document.fonts?.ready.then(updateCameraTargetForViewport);   // the words settle a little once their own letters arrive
 
 let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { lost(e); }
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -718,11 +741,14 @@ function animate() {
 
   // Smooth camera position interpolation, with a slow dolly breath
   const dolly = prefersReducedMotion ? 0 : Math.sin(time * 0.045) * 0.18;
-  camera.position.y += (targetCameraY - camera.position.y) * 0.05;
-  camera.position.z += ((targetCameraZ + dolly) - camera.position.z) * 0.05;
+  const opened = RANGE.state.open || 0;
+  openLead += (opened * opened * (3 - 2 * opened) - openLead) * 0.2;   // the opened framing keeps close step with the pieces: easing far behind them, the top name ran up into the words first
+  const lead = openLead;
+  restCameraY += (targetCameraY - restCameraY) * 0.05; camera.position.y = restCameraY + (openCameraY - targetCameraY) * lead;
+  restCameraZ += (targetCameraZ + dolly - restCameraZ) * 0.05; camera.position.z = restCameraZ + (openCameraZ - targetCameraZ) * lead;
 
   // Smooth terrain offset interpolation (pushes terrain down on small screens)
-  currentTerrainOffsetY += (targetTerrainOffsetY - currentTerrainOffsetY) * 0.05;
+  restOffsetY += (targetTerrainOffsetY - restOffsetY) * 0.05; currentTerrainOffsetY = restOffsetY + (openTerrainOffsetY - targetTerrainOffsetY) * lead;
 
   // Combine gentle float animation with responsive offset
   const float = prefersReducedMotion ? 0 : Math.sin(time * 0.4) * 0.06;

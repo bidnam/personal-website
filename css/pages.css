@@ -3,14 +3,25 @@
 .overlay-link { -webkit-tap-highlight-color: transparent; } .overlay-link[aria-current] { font-style: italic; }   /* where you are, in the hand of the mountains' names */
 :root body h1 { font-size: 2rem; } @media (max-width: 768px) { :root body h1 { font-size: 1.75rem; } }   /* one size for the heading on all four pages, since the same word lands in each */
 .held h1 { visibility: hidden !important; }
+.framed:not(.landed) .inner-header { transition: none; }   /* on the way home its paper goes at once: fading, it lay over the great land and cut it at the header's edge */
 /* handing the land on (menu.js) */
 .handed > :not(.menu-overlay), .handed > :not(.menu-overlay) * { visibility: hidden !important; transition: none !important; } .fading { opacity: 0; transition: opacity .24s ease-out; }
 /* text goes out softly under the header and the footer rather than being cut; under the header only once the page has moved, so a heading at rest is never touched */
 .inner-header::after, .site-footer::before { content: ''; position: absolute; left: 0; right: 0; height: 40px; pointer-events: none; } .inner-header::after { opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; } .scrolled .inner-header::after { opacity: 1; visibility: visible; }   /* hidden as well as clear: Chrome sometimes left it painted over the heading when a page opened on its own */
 .inner-header::after { top: 100%; background: linear-gradient(var(--bg-primary), rgba(248, 246, 241, 0)); } .site-footer::before { bottom: 100%; background: linear-gradient(rgba(248, 246, 241, 0), var(--bg-primary)); }
 .inner-header.menu-open::after, .framed:not(.landed) .inner-header::after, .framed:not(.landed) .site-footer::before { display: none; }
+.framed.leaving.scrolled .inner-header::after { display: block; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }   /* on the way out it fades with the page: gone at once, the line half under it showed full dark for a moment */
 /* small print that can be read */
 .inner-name { color: #66665F; } .footer-copyright { color: #66665F; opacity: 1; } .footer-links a { color: #66665F; opacity: .9; }
 /* leaving, the heading goes with the rest of the page */
 .framed.leaving h1 { visibility: visible !important; opacity: 0 !important; transition: opacity .26s ease-in !important; }
 @media (prefers-reduced-motion: reduce) { .framed.leaving h1 { transition: none !important; } }
+/* On a phone the footer is the last thing on the page and scrolls with it. Pinned, it and the header took almost a quarter of a small screen, and it sat right on the browser's own bar.
+   Explorations and Contact place their own. The page is a column so that a short page still ends with the footer at the foot of the screen. */
+@media (max-width: 600px) {
+  body.page:not(.air):not(.reach) { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 0; }
+  .page:not(.air):not(.reach) .site-footer { position: static; margin: auto -1.5rem 0; padding: 3rem 1.5rem calc(1.1rem + env(safe-area-inset-bottom)); background: none; }
+  .page:not(.air):not(.reach) .site-footer::before { display: none; }
+  .accordion-item:not(.open) .accordion-skills li { top: 0; }   /* a closed row's unseen labels stay inside it: left at their open places, the last rows' ran past the end of the page and left a blank under the footer. (Clipping the list instead cut the last row's mountain as it opened.) */
+  .page:not(.air):not(.reach) .footer-links { gap: 1.5rem; } .page:not(.air):not(.reach) .footer-links a { padding: 10px; margin: -10px; }   /* the two links stand farther apart, each with room for a finger */
+}

@@ -1,8 +1,9 @@
 :root { --ink: #212B26; --deep: #25302B; }
 body.air { padding: 0; min-height: 100vh; position: relative; } .air main { position: relative; overflow: clip; }
 .air .mini-terrain-link { display: none; }              /* the land is at the foot of this page instead */
-.air .inner-header { background: linear-gradient(var(--bg-primary) 78%, transparent); } .air .inner-header::after, .air .site-footer::before { display: none; }   /* its header already goes out softly, and its footer is at the foot of the page */ .air .inner-header.menu-open { background: none; }
+.air .inner-header { background: linear-gradient(var(--bg-primary) 78%, transparent); } .air .inner-header::after, .air .site-footer::before { display: none; }   /* its header already goes out softly, and its footer is at the foot of the page */ .air .inner-header { transition: height .4s cubic-bezier(.19, 1, .22, 1), padding .4s ease, align-items .4s ease, background-color 0s .75s; } .air:has(.layer.open) .inner-header:not(.menu-open) { background-color: var(--bg-primary); transition-delay: 0s; }   /* with a row open the header ends in a plain edge: its soft one laid a pale haze over the dark panel's first line. It keeps the plain edge until the row has closed */ .air .inner-header.menu-open { background: none; transition: background 0s; }
 .air .site-footer { position: absolute; background: none; pointer-events: none; } .air .site-footer a { pointer-events: auto; } .air .footer-copyright { opacity: 1; }
+@media (max-width: 600px) { .air .site-footer { justify-content: flex-start; gap: 14px; } }   /* on a phone the land at the foot of the page stands at the right, under where the two links would be: they sit beside the year instead */
 .air h1, .air .lede { position: absolute; z-index: 3; margin: 0; animation: none; opacity: 1; transform: none; }
 .air h1 { font: 500 2rem/1.2 Cormorant, Georgia, serif; color: var(--text-primary); }
 .air .lede { font: 500 1.2rem/1.45 Cormorant, Georgia, serif; color: var(--accent); text-wrap: pretty; max-width: none; }

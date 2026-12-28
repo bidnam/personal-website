@@ -30,7 +30,12 @@ if (parent !== self) { const page = document.body, home = m => parent.postMessag
   const meet = () => { const h = document.querySelector('h1'); home({ work: 'ready', h1: { ...at(h), size: parseFloat(getComputedStyle(h).fontSize) }, pin: { x: at(spot).x + PIN.x, y: at(spot).y + PIN.y, unit: PIN.unit } }); };
   addEventListener('message', e => { if (e.data?.home === 'coming') { page.classList.add('coming'); page.offsetHeight; page.classList.remove('waiting'); } if (e.data?.home === 'landed') { if (top_) { top_.angle = e.data.angle; top_.speed = 0; top_.shown = true; top_.draw(); } page.classList.add('landed'); setTimeout(() => page.classList.remove('coming'), 1300); } });
   const put = () => { if (document.querySelector('.menu-overlay').classList.contains('active')) document.querySelector('.menu-toggle').click();
-    scrollTo(0, 0); meet(); page.classList.add('waiting', 'leaving'); page.classList.remove('landed'); setTimeout(() => page.classList.remove('leaving'), 400); const angle = top_?.angle ?? -.35; if (top_) top_.shown = false; return angle; };
+    const main_ = document.querySelector('main'), cut = document.querySelector('.inner-header').getBoundingClientRect().bottom - main_.getBoundingClientRect().top;
+    /* a page left while scrolled fades where it stands, cut off at the header's edge, and goes back to its top once it is unseen: sent there first, the reader saw the top of the page flash up */
+    if (scrollY > 0) { if (cut > 0) main_.style.clipPath = `inset(${cut}px -50px -50px -50px)`; setTimeout(() => { main_.style.clipPath = ''; scrollTo(0, 0); meet(); }, 440); } else meet();
+    page.classList.add('waiting', 'leaving'); setTimeout(() => page.classList.remove('leaving'), 400); const angle = top_?.angle ?? -.35;
+    requestAnimationFrame(() => requestAnimationFrame(() => { page.classList.remove('landed'); if (top_) top_.shown = false; }));   /* two frames on, when the great land is drawn beneath: let go at once, the small land blinked out */
+    return angle; };
   addEventListener('message', e => { if (e.data?.home === 'aside') { put(); pageSet(); } if (e.data?.home === 'onward') onward(put); });
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || a.target === '_blank' || !/\.html$/.test(a.getAttribute('href'))) return; e.preventDefault(); if (!/index\.html$/.test(a.getAttribute('href'))) return pageTo(a); home({ work: 'home', angle: put() }); });
   addEventListener('resize', meet); Promise.all([document.fonts.ready, Promise.race([small, new Promise(r => setTimeout(r, 4000))])]).then(() => setTimeout(meet, 100)); }
