@@ -48,13 +48,15 @@ export function make(THREE, { most = 1, over = 2, grid = 300, canvas } = {}) {
       float strokes(float x, float y, float amount, float w) { x += (vn(vec2(x * 0.35, y * 2.2)) - 0.5) * 0.7; float id = floor(x), r = hash(vec2(id, 7.0)), yy = y * (0.7 + 0.6 * r) + r * 9.0, s = floor(yy), f = fract(yy); float on = step(hash(vec2(id, s)), amount), len = 0.45 + 0.5 * hash(vec2(s, id)), taper = smoothstep(0.0, 0.12, f) * (1.0 - smoothstep(len - 0.15, len, f)), fw = fwidth(x); return (1.0 - smoothstep(w * 0.5 * taper + fw * 0.35, w * 0.5 * taper + fw * 1.1, abs(fract(x) - 0.5))) * on * step(0.01, taper); }
       void main() {
         vec2 p = vP.xz, e = vec2(0.018, 0.0); float h = H(p); if (h < uLo) discard;
-        if (h > uHi) { gl_FragColor = vec4(vec3(0.880, 0.818, 0.695) * (0.985 + 0.03 * step(0.5, vn(p * 5.0))), 1.0); return; }
+        if (h > uHi) { gl_FragColor = vec4(vec3(0.926, 0.897, 0.833) * (0.985 + 0.03 * step(0.5, vn(p * 5.0))), 1.0); return; }   // the cut face: a cream halfway to the homepage land's sand
         vec2 g = vec2(H(p + e) - H(p - e), H(p + e.yx) - H(p - e.yx)) / 0.036; vec3 n = normalize(vec3(-g.x, 1.0, -g.y)); float nl = dot(n, uSun), w = fwidth(nl) + 0.01, s = 1.0;
         for (int i = 1; i < 34; i++) { vec3 q = vec3(p.x, h, p.y) + uSun * (0.02 + float(i) * 0.052); if (q.y > uHi) break; s = min(s, 0.5 + (q.y - H(q.xz)) * 14.0); if (s < 0.3) break; }
         float lit = smoothstep(0.20 - w, 0.20 + w, nl) * smoothstep(0.34, 0.54, s);
         float ra = 0.76 + (vn(p * 9.0) - 0.5) * 0.16 - n.y + smoothstep(0.30, 1.05, h + (vn(p * 3.0) - 0.5) * 0.45) * 0.27 - 0.215; ra = mix(ra, h - 0.52 + (vn(p * 3.2 + uId) - 0.5) * 0.42, uIcon); float rock = smoothstep(-fwidth(ra), fwidth(ra), ra);
         vec3 grassL = mix(mix(vec3(0.60, 0.71, 0.46), vec3(0.52, 0.65, 0.42), step(0.5, fbm(p * 1.8 + 8.0))), vec3(0.57, 0.69, 0.44), uIcon), grassD = vec3(0.25, 0.41, 0.33);
         float odd = mix(step(0.5, fract(h * 1.8 + (vn(p * 0.9) - 0.5) * 0.25)), 1.0, uIcon); vec3 rockL = mix(vec3(0.70, 0.67, 0.50), vec3(0.80, 0.76, 0.58), odd), rockD = mix(vec3(0.33, 0.38, 0.35), vec3(0.40, 0.45, 0.41), odd);
+        // parted, the rock cools halfway from tan to grey, so the open mountain sits quietly on its row's color; the grass stays green, open or closed
+        { const vec3 PAPER = vec3(0.972, 0.965, 0.945), INK_ = vec3(0.13, 0.17, 0.15); float on = 1.0 - uIcon; rockL = mix(rockL, mix(mix(PAPER, INK_, mix(0.19, 0.13, odd)), rockL, 0.5), on); rockD = mix(rockD, mix(mix(PAPER, INK_, 0.38), rockD, 0.6), on); }
         vec3 c = mix(mix(grassD, grassL, lit), mix(rockD, rockL, lit), rock);
         vec2 fall = normalize(g + 1e-4); float sector = floor(atan(fall.y, fall.x) * 2.2282 + 0.5) / 2.2282; float ink = strokes(dot(p, vec2(sin(sector), -cos(sector))) * 8.0, h * 2.6, 0.28, 0.07) * rock * 0.75 * (1.0 - uIcon);
         gl_FragColor = vec4(mix(c, vec3(0.13, 0.17, 0.15), ink), 1.0);

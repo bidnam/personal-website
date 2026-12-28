@@ -28,6 +28,7 @@ bidnam-website/
 - **The land** comes from maps in `assets/terrain/`. Change its shape in `scripts/build_range.py`, then run all three scripts; never edit the maps. Summits must stay on `mainPeaks` in `js/main.js`.
 - **First visit.** The land cannot be drawn until three.js and its maps (about 1.1 MB) are in. `index.html` asks for them as soon as the words have their fonts and hands the maps to `range-layers.js` through `window.landEarly`; the pages behind the homepage wait for the land. The maps are lossless WebP, because their bytes are data. Judge loading on a cold cache at about 5 Mbps: a local server hides it.
 - **Opening.** Hovering a mountain parts it along its layers; scrolling opens the whole land.
+- **Work rows.** An open project sits on a flat band in that client's color, set per `data-brand` in `css/work.css`. Its mountain stays the site's green land and is never recolored: client color on the cut faces read as cake, and in the grass as a splash.
 - **Names** stay fixed above their mountains. When two would collide, the farther one fades. They never push each other.
 - **Turning.** 5.5 degrees a second on arrival, 3 after a drag or while "Why a terrain?" is open. Time-based, so it is the same on every screen.
 - **The sun follows the visitor's local time** and stays put while the land turns under it. Dev overrides on the homepage: `?sun=14.5` (hours), `?rot=0.85` (radians), `?open=1`.

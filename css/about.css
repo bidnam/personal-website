@@ -1,8 +1,8 @@
 /* About: plain prose. The only thing on the page that breaks the rules is the photo. */
 :root { --settle: cubic-bezier(.19, 1, .22, 1); }
 .mini-terrain-link { position: relative; } .emblem { position: absolute; left: -6px; top: -8px; max-width: none; } .turning { opacity: 0; transition: opacity .4s; } .live .turning { opacity: 1; } .live .emblem { visibility: hidden; }
-.editorial-photo img { filter: grayscale(1); border-radius: 0; } .about-text p { text-wrap: pretty; } .about-text a { text-underline-offset: 3px; }
-.flash { all: unset; cursor: pointer; display: inline; color: inherit; border-bottom: 1px dotted var(--text-muted); -webkit-tap-highlight-color: transparent; } .flash:hover, .flash.on { color: #1A4D2E; border-color: #1A4D2E; } .flash:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.editorial-photo img { filter: grayscale(1); border-radius: 0; } .about-text p { text-wrap: pretty; } .about-text a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: #1A4D2E; }
+.flash { all: unset; cursor: pointer; display: inline; color: inherit; text-decoration: underline dotted #1A4D2E; text-decoration-thickness: 1.5px; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; } .flash:hover, .flash.on { color: #1A4D2E; text-decoration-color: #1A4D2E; }   /* underlined exactly as the links in this text are: a border sat lower than their line */ .flash:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* no easing in or out: it is there, and then it is not */
 .memory { position: fixed; z-index: 150; margin: 0; visibility: hidden; pointer-events: none; } .memory.on { visibility: visible; } .memory img { display: block; width: 100%; height: 100%; object-fit: cover; }
 

@@ -7,8 +7,9 @@
 .accordion-inner > * { max-width: min(350px, calc(100% - var(--art, 430px) + 18px)); }
 .accordion-inner::before { content: ''; float: left; width: 0; height: 262px; }   /* every open project gets the same room for its piece */
 .accordion-content { transition: grid-template-rows .7s var(--move), padding-bottom .7s var(--move); }
-.accordion-item.open .accordion-content { padding-bottom: 1.25rem; }
-.accordion-categories .category-pill { background: rgba(26, 77, 46, .11); color: #1A4D2E; }
+.accordion-item.open .accordion-content { padding-bottom: 1.25rem; }   /* js/work.js counts on this 1.25rem when it judges an open row's height */
+.accordion-categories { gap: 6px; } .accordion-categories .category-pill { background: rgba(31, 42, 36, .08); color: #1F2A24; font-weight: 500; padding: 4.5px 9px; }   /* neutral, because a green tag goes muddy on a warm band; medium weight and near-black so the small capitals stay crisp on any of the colors */
+@media (max-width: 768px) { .accordion-categories .category-pill { font-size: .6875rem; } }   /* 11px: the 10.4px they had went thin on a phone */
 .accordion-description { font-size: 1.2rem; line-height: 1.45; margin-bottom: 0; text-wrap: pretty; }
 
 /* The mountain is pinned where its miniature sits, open or closed. Opening only carries, grows and parts it from there (--dx, --dy and --s, set in layers.js), so it is one move with no starting jump. */
@@ -19,7 +20,7 @@
 /* each skill labels a layer */
 .accordion-skills { position: absolute; z-index: 0; inset: 0; max-width: none; pointer-events: none; display: block; }
 .accordion-skills li { position: absolute; top: var(--at); right: .4rem; width: auto; background: none; border-radius: 0; padding: 0; font-size: .8rem; line-height: 1.2; color: #212B26; display: flex; align-items: center; gap: 8px; white-space: nowrap; margin-top: -.6em; }
-.accordion-skills li::before { content: ''; position: absolute; right: 100%; margin-right: 8px; top: 50%; width: var(--len); border-top: 1px solid rgba(33, 43, 38, .3); transform-origin: 100% 50%; transform: rotate(var(--tilt)); }
+.accordion-skills li::before { content: ''; position: absolute; right: 100%; margin-right: 8px; top: 50%; width: 28px; border-top: 1px solid rgba(33, 43, 38, .3); }
 .accordion-skills li span { width: 154px; }
 .accordion-item:not(.open) .accordion-skills { visibility: hidden; }
 .accordion-item.open .accordion-skills li:nth-child(n) { transition-delay: calc(.38s + var(--n, 0) * .05s); }   /* the labels arrive as their layers do */
@@ -59,16 +60,18 @@ body.page.framed:not(.landed), .framed:not(.landed) .inner-header, .framed:not(.
 .waiting .lede, .waiting .kinds, .waiting .inner-header > :not(.mini-terrain-link), .waiting .site-footer { opacity: 0 !important; } .waiting .accordion-item { opacity: 0; transform: translateY(26px); } .leaving .accordion-item { transform: none; transition: opacity .16s; }
 @media (prefers-reduced-motion: reduce) { .kinds button, .accordion-item.sizing, .framed * { transition: none !important; } }
 
-/* The open project has no card: its row parts, and what shows is the ground beneath, the sand of the cut land.
-   It comes up softly behind the name that was clicked, as tall as the name so it never strikes it through, reaches that row's own two lines, and goes down with the lower one as the row opens. It is never outside its row. */
+/* The open project has no card: its row parts, and what shows is a band in that client's own color, as the old site had it. The mountain stays the green land it is everywhere else, so the row carries the client and the land carries the site.
+   The band is flat, between the row's own hairlines: no shadow, because nothing on this site is soft-edged. It comes up softly behind the name that was clicked, as tall as the name so it never strikes it through, reaches that row's own two lines, and goes down with the lower one as the row opens. It is never outside its row. */
 .accordion-item, .accordion-item.top, .work-accordion .accordion-item.open, .work-accordion .accordion-item.top.open { border-color: transparent; border-top-width: 0; background: none; box-shadow: none; margin-top: 0; margin-bottom: 0; }
 .accordion-item::before, .accordion-item::after, .work-accordion::after { content: ''; position: absolute; z-index: 0; left: calc(50% - 50vw); width: 100vw; pointer-events: none; }
-.accordion-item::before { top: calc(var(--head, 88px) * .2); bottom: calc(var(--head, 88px) * .2); background: linear-gradient(rgba(33, 43, 38, .15), rgba(33, 43, 38, .045) 3px, transparent 9px), linear-gradient(0deg, rgba(33, 43, 38, .055), transparent 6px) #F0EADA; visibility: hidden; transition: top .7s var(--move), bottom .7s var(--move), opacity .3s ease-in .3s, visibility 0s .7s; opacity: 0; }
+.accordion-item::before { top: calc(var(--head, 88px) * .2); bottom: calc(var(--head, 88px) * .2); background: #EBEEE3; visibility: hidden; transition: top .7s var(--move), bottom .7s var(--move), opacity .3s ease-in .3s, visibility 0s .7s; opacity: 0; }
+/* each client's color at about an eighth over the paper (#F8F6F1). The pale ones take more to show at all (Andmore 34%, ZOA 26%, Sustana 22%) and the black one less (Bartesian 9%). A row with no client keeps the pale green above. */
+.accordion-item[data-brand="ibm"]::before { background: #DCE5EB; } .accordion-item[data-brand="uipath"]::before { background: #F8DFD5; } .accordion-item[data-brand="verizon"]::before { background: #F2D7D3; } .accordion-item[data-brand="andmore"]::before { background: #E1E6EE; } .accordion-item[data-brand="sustana"]::before { background: #D6F0E3; } .accordion-item[data-brand="7eleven"]::before { background: #D8E7DE; } .accordion-item[data-brand="fierce"]::before { background: #EADCEF; } .accordion-item[data-brand="bartesian"]::before { background: #E4E2DE; } .accordion-item[data-brand="zoa"]::before { background: #D8EDEF; } .accordion-item[data-brand="xfl"]::before { background: #F2D8D8; } .accordion-item[data-brand="alcon"]::before { background: #D8E5EC; }
 .accordion-item.open::before { top: 0; bottom: 0; visibility: visible; transition: top .5s var(--move), bottom .5s var(--move), opacity .2s ease-out, visibility 0s; opacity: 1; pointer-events: auto; }
 .accordion-item::after, .work-accordion::after { top: 0; height: 1px; background: #1F2A24; opacity: .15; }
 .work-accordion { position: relative; } .work-accordion::after { top: auto; bottom: 6rem; }   /* the last line, whichever row is last, above the list's own space underneath */
 .accordion-item.open { cursor: pointer; } .accordion-item.sizing { overflow: visible clip; } .work-content { overflow-x: clip; margin: 0 -4rem; padding: 0 4rem; }   /* out to the window's own edges, and nothing past them */
-.accordion-categories .category-pill { background: rgba(26, 77, 46, .13); } .accordion-description { color: #2F3A33; }
+.accordion-description { color: #2F3A33; }
 .framed .work-accordion::after { transition: opacity .3s; } .waiting .work-accordion::after { opacity: 0; }
 @media (max-width: 768px) { .work-accordion::after { bottom: 0; } }
 @media (max-width: 480px) { .work-content { margin: 0 -1.5rem; padding: 0 1.5rem; } }
