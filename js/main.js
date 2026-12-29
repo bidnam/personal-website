@@ -52,23 +52,30 @@ function updateCameraTargetForViewport() {
   // Push terrain down on smaller screens to make room for header
   targetTerrainOffsetY = -2.0 + (0 - (-2.0)) * t;  // -2.0 → 0 (more offset on mobile)
 
-  // A short phone screen (an iPhone SE with the browser's bars showing is about 375 by 548) leaves less room between the
-  // words at the top and the arrows at the bottom than the land and its names need, and the names ran into the words.
-  // On a phone the land's place on screen is a straight line in the screen's height: its highest summit falls at about
-  // 0.479 H - 83.5 and its foot at 0.838 H - 81, and one unit of it is about 0.073 H tall. So work out the room there is,
-  // stand farther back if the land is too tall for it, and set the land lower until the air above its names matches the
-  // air under its foot. It is only ever set lower: a tall phone, where there is already more air above, stays as it was.
-  // work-page-studies/small-screens/check.mjs fails if any of this stops holding.
+  // A phone. The land is seen from lower than on a desk (21 degrees above level, against about 29), so its summits stand up into open paper where their
+  // names can be read, and since a land seen from lower is shallower top to bottom, it can be larger in the same room. Its place is worked out, not fitted
+  // by eye: view() in range-layers.js stands the camera `far` from the middle, looking down by its pitch, and a point of the land Y up and Z toward the
+  // viewer then falls where fall() says. The land is made as large as the room between the words and the arrows (and the screen's width) allows, and set
+  // so the air above its names matches the air under its foot. Opened, its top pieces rise and the lens narrows, so that view is fitted again by itself.
+  // The reach of the land in REST and OPEN was measured with work-page-studies/small-screens/camera/measure.mjs; check.mjs there fails if this stops holding.
   if (width < 480) {
     const H = window.innerHeight, box = q => document.querySelector(q)?.getBoundingClientRect();
-    const words = box('.ask')?.bottom || 154, arrows = box('.peak-nav-container'), foot = (arrows?.height ? arrows.top : box('.hint-mobile')?.top || H - 70) - 6;
+    const ask = box('.ask'), words = ask && ask.bottom < H / 2 ? ask.bottom : (box('.header .headline')?.bottom || 110) + 6, arrows = box('.peak-nav-container'),   /* the question is at the foot on a phone (css/home.css); were it under the headline, the land's room would start under it */
+    foot = (arrows?.height ? arrows.top : box('.hint-mobile')?.top || H - 70) - 6;
     const NAME = 64;   /* a name and its line stand 52px above a summit, and 12px of air */
-    const top = 0.479 * H - 83.5, bottom = 0.838 * H - 81, fit = Math.max(0.8, Math.min(1, (foot - words - NAME) / (bottom - top), 0.94 * width / (0.465 * H)));   /* the last: at its widest turn the land is 0.465 H across, which on a tall phone is the whole width of the screen, so it is kept to 94% of it */
-    const spare = Math.max(0, foot - words - NAME - fit * (bottom - top)), down = Math.max(0, words + NAME + spare / 2 - (H / 2 + fit * (top - H / 2)));
-    // Opened, the top pieces and their names rise about 1.55 units and the foot drops about 0.2 (fitted to what the check measures on screens from 320 by 460 to 390 by 700). Where that would carry the names into the words, the opened land stands farther back and lower still, only as far as it must.
-    const rise = 1.55 * 0.073 * H, drop = 0.2 * 0.073 * H, fit1 = Math.min(fit, Math.max(0.62, (foot - words - NAME) / (bottom - top + rise + drop))), down1 = Math.max(down, words + NAME - (H / 2 + fit1 * (top - rise - H / 2)) + (1 - fit1) * 0.14 * H);   /* the last term: standing back does not shrink the picture quite about its middle, and the check measured the names that much too high */
-    openCameraY = targetCameraY / fit1; openCameraZ = targetCameraZ / fit1; openTerrainOffsetY = targetTerrainOffsetY - down1 / (0.073 * H * fit1);
-    targetCameraY /= fit; targetCameraZ /= fit; targetTerrainOffsetY -= down / (0.073 * H * fit);
+    const rad = Math.PI / 180, T = Math.tan(21 * rad), T1 = Math.tan(10 * rad), SEEN = Math.tan(21 * rad), SIZE = 0.88, SIZE1 = 0.88 * 0.88;   /* the lens's half angle at rest and opened, the angle the land is seen from, and view()'s own margins */
+    const REST = { top: [2.325, -0.35], foot: [-0.875, 2.6], side: [2.975, 0.5, -0.5] }, OPEN = { top: [4.325, -2], foot: [-0.85, 2.6], side: [2.925, 0.25, -0.5] };   /* what falls highest and lowest [Y, Z] and widest [X, Y, Z] over a whole turn */
+    const fall = (v, [Y, Z]) => H / 2 - v.K * ((Y + v.o) * v.c - Z * v.s) / (v.far - (Y + v.o) * v.s - Z * v.c), wide = (v, [X, Y, Z]) => 2 * v.K * X / (v.far - (Y + v.o) * v.s - Z * v.c);
+    const least = (ok, a, b) => { for (let n = 0; n < 24; n++) { const m = (a + b) / 2; if (ok(m)) b = m; else a = m; } return b; };   /* the least value from a to b that passes, for a test that fails below it */
+    const fits = (v, L) => fall(v, L.foot) - fall(v, L.top) <= foot - words - NAME && wide(v, L.side) <= 0.94 * width, high = (v, L) => fall(v, L.top) + fall(v, L.foot) <= words + NAME + foot;   /* high: no lower than the middle of its room */
+    // at rest, from d away and looking down by p: the land is set down (o) by whatever keeps it seen from the same angle
+    const rest = (d, p) => { const far = d / SIZE, K = H / 2 / T, c = Math.cos(p), s = Math.sin(p); return { K, far, c, s, o: far * (s - c * SEEN), lift: 0.20 - 80 * far / K }; };
+    const pitch = d => least(p => high(rest(d, p), REST), 0, 0.7), d = least(d => fits(rest(d, pitch(d)), REST), 9, 19), p = pitch(d), v = rest(d, p);
+    // opened: view() turns the camera up to 31 degrees and narrows the lens to 20, so only how far back it stands and how low the land is set are left to choose
+    const opened = (d, oy) => { const far = d * T / T1 / SIZE1, K = H / 2 / T1, q = Math.max(p, 31 * rad); return { K, far, c: Math.cos(q), s: Math.sin(q), o: oy - (1.42 - 80 / H * 2 * d * T / SIZE1) }; };
+    const set = d => least(oy => high(opened(d, oy), OPEN), -9, 3), d1 = least(d => fits(opened(d, set(d)), OPEN), d, d / 0.62);
+    targetCameraY = d * Math.sin(p); targetCameraZ = d * Math.cos(p); targetTerrainOffsetY = v.o + v.lift;
+    openCameraY = d1 * Math.sin(p); openCameraZ = d1 * Math.cos(p); openTerrainOffsetY = set(d1);
   } else { openCameraY = targetCameraY; openCameraZ = targetCameraZ; openTerrainOffsetY = targetTerrainOffsetY; }
 }
 
@@ -652,6 +659,7 @@ const land = window.land = { state: RANGE.state, rest() { hasMouseMoved = false;
 function animate() {
   requestAnimationFrame(animate);
   if (land.away) return;   // nothing to draw while the Work page is up
+  if (window.innerWidth < 480 && !(++looked % 30) && !RANGE.state.hold && !/\b(reading|leaving|coming)\b/.test(document.body.className) && roomNow() !== roomFitted) fitScreen();   // see roomNow
 
   if (!prefersReducedMotion) time += 0.01;
 
@@ -741,7 +749,7 @@ function animate() {
 
   // Smooth camera position interpolation, with a slow dolly breath
   const dolly = prefersReducedMotion ? 0 : Math.sin(time * 0.045) * 0.18;
-  const opened = RANGE.state.open || 0;
+  const opened = Math.min(1, (RANGE.state.open || 0) / 0.6);   // view() in range-layers.js has its lens fully opened by 0.6, so the opened framing is there by then too: arriving later, the top name rose into the words on the way
   openLead += (opened * opened * (3 - 2 * opened) - openLead) * 0.2;   // the opened framing keeps close step with the pieces: easing far behind them, the top name ran up into the words first
   const lead = openLead;
   restCameraY += (targetCameraY - restCameraY) * 0.05; camera.position.y = restCameraY + (openCameraY - targetCameraY) * lead;
@@ -781,14 +789,22 @@ function animate() {
   land.settle?.();   // put it where it belongs on the page, in step with what was just drawn
 }
 
-animate();
-
-window.addEventListener('resize', () => {
+// What the land's place on a phone was worked out from. A phone's browser can go on moving its bars, and the arrows that sit above the lower one, after it has
+// reported the screen's size, with no further word about it (Chrome on an iPhone left the land sitting on the arrows). So the frame loop looks again now and then.
+const roomNow = () => window.innerWidth + ' ' + window.innerHeight + ' ' + Math.round(document.querySelector('.header .headline')?.getBoundingClientRect().bottom || 0) + ' ' + Math.round(document.querySelector('.peak-nav-container')?.getBoundingClientRect().top || 0);
+let roomFitted = '', looked = 0;
+function fitScreen() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   updateCameraTargetForViewport();
-});
+  roomFitted = roomNow();
+}
+window.addEventListener('resize', fitScreen);
+window.visualViewport?.addEventListener('resize', fitScreen);
+
+animate();
+
 
 // A mountain, or its name, opens its page (transitions.js)
 function navigateToPeak(peakName) { window.leaveFor?.(peakName); }
